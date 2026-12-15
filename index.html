@@ -156,18 +156,18 @@
   <!-- RÉSULTAT -->
   <section id="screenResult" class="card hidden">
     <div id="testBanner" class="testbanner noprint hidden"><span><span class="tag">MODE TEST</span> &nbsp;Ce résultat est enregistré comme test.</span><button class="btn small ghost" id="btnBackAdmin">Retour zone admin</button></div>
-    <h1 id="resTitle">Votre façon d'animer</h1>
+    <h1 id="resTitle">Vos résultats</h1>
     <p class="muted" id="resIntro"></p>
+    <div class="noprint" style="margin:6px 0 16px">
+      <button class="btn full" id="btnPdf">Enregistrer les résultats</button>
+      <div class="muted" id="pdfStatus" style="margin-top:8px"></div>
+    </div>
     <div id="bars"></div>
     <div id="profiles"></div>
     <div id="coBox"></div>
     <div class="dtitle">Vos réponses en détail</div>
     <div id="detail"></div>
     <div class="notice">Un point de départ pour échanger ensemble, pas une étiquette.</div>
-    <div class="noprint" style="margin-top:16px">
-      <button class="btn full" id="btnPdf">Enregistrer mon résultat en PDF</button>
-      <div class="muted" id="pdfStatus" style="margin-top:8px"></div>
-    </div>
     <p class="noprint" style="margin-top:14px"><button class="btn ghost hidden" id="btnCopy">Copier mon résultat</button></p>
   </section>
 
@@ -353,7 +353,7 @@ function resultText(){
 }
 function finish(){
   const s = score(state.answers), r = ranking(s), top = s[r[0]];
-  $("resTitle").textContent = state.prenom + ", voici votre façon d'animer";
+  $("resTitle").textContent = state.prenom + ", voici vos résultats";
   $("resIntro").textContent = "Votre tendance ressortie sur ces 16 situations. Elle peut varier selon le contexte.";
   const bars = $("bars"); bars.innerHTML = "";
   r.forEach(L => {
