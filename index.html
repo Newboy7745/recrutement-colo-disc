@@ -207,6 +207,7 @@
     <div class="actions">
       <button class="btn small ghost" id="btnCsv">Exporter en CSV</button>
       <button class="btn small ghost" id="btnClearTests">Vider les tests</button>
+      <button class="btn small ghost" id="btnClearReel">Vider les réels</button>
       <button class="btn small ghost" id="btnListBack">Retour</button>
     </div>
     <h2 style="margin-top:22px">Ajouter des résultats réels</h2>
@@ -460,6 +461,7 @@ $("btnCopy").addEventListener("click", async () => {
 
 /* =====================  ZONE ADMIN  ===================== */
 const STORE = "disc_sofia_istanbul_v1";
+try{ if(!localStorage.getItem("disc_reset_20261215")){ localStorage.removeItem(STORE); localStorage.setItem("disc_reset_20261215","1"); } }catch(e){}
 function loadRecords(){ try{ return JSON.parse(localStorage.getItem(STORE)||"[]"); }catch(e){ return []; } }
 function saveAll(a){ try{ localStorage.setItem(STORE, JSON.stringify(a)); }catch(e){} }
 function saveRecord(r){
@@ -501,6 +503,12 @@ function renderList(){
 $("btnClearTests").addEventListener("click", () => {
   if(!confirm("Supprimer tous les tests enregistrés ?")) return;
   saveAll(loadRecords().filter(r=>r.m!=="test")); renderList();
+});
+$("btnClearReel").addEventListener("click", () => {
+  const n = loadRecords().filter(r=>r.m==="reel").length;
+  if(!n){ alert("Aucun résultat réel à supprimer."); return; }
+  if(!confirm("Supprimer les "+n+" résultat(s) réel(s) de cette liste ? Cette action est définitive (les mails reçus ne sont pas touchés).")) return;
+  saveAll(loadRecords().filter(r=>r.m!=="reel")); renderList();
 });
 $("btnCsv").addEventListener("click", () => {
   const rows = loadRecords().filter(r=>r.m===tab);
