@@ -55,6 +55,16 @@
   .profile ul{margin:4px 0 10px;padding-left:20px}
   .honey{position:absolute;left:-9999px;opacity:0;height:0;width:0}
   .dtitle{font-size:1.15rem;font-weight:700;margin:26px 0 0}
+  .dtitle{page-break-before:auto}
+  @media print{
+    @page{size:A4;margin:10mm}
+    html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .noprint,#modal,#screenWelcome,#screenStay,#screenQuiz,#screenAdmin,#screenList{display:none!important}
+    .wrap{max-width:none;padding:0}
+    #screenResult{display:block!important;border:0;box-shadow:none;padding:0}
+    .profile,.qcard,.bar{break-inside:avoid}
+    .dtitle{break-after:avoid;break-before:page}
+  }
   /* admin */
   .tag{display:inline-block;background:#e08a00;color:#fff;font-weight:700;font-size:.78rem;border-radius:8px;padding:3px 9px;letter-spacing:.04em}
   .testbanner{background:#fff1df;border:1px solid #f3d3a6;border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -70,6 +80,7 @@
   textarea{min-height:110px;font-size:.85rem}
   .twocol{display:flex;gap:8px}.twocol>*{flex:1}
   .rule{display:block;line-height:1.4;background:#fff8e6;border:1px solid #f1dfae;border-radius:12px;padding:10px 13px;font-size:.93rem;margin:0 0 14px}
+  .why{background:#eef6ff;border:1px solid #c7dcf7;border-radius:12px;padding:12px 14px;font-size:.95rem;margin:0 0 14px;line-height:1.45}
   .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;min-height:34px}
   .facts{display:grid;gap:10px;margin:14px 0}
   .fact{display:flex;gap:12px;align-items:flex-start;background:#f6f7fb;border-radius:12px;padding:11px 13px}
@@ -120,10 +131,10 @@
       <div class="fact"><div class="ic">3</div><div><b>20 jeunes de 15 à 17 ans</b><span class="t">Encadrés par une équipe de 3 animateurs.</span></div></div>
       <div class="fact"><div class="ic">4</div><div><b>Un week-end de préparation</b><span class="t">Obligatoire et rémunéré, les 20 et 21 mars 2027, dans le sud de la France.</span></div></div>
       <div class="fact"><div class="ic">5</div><div><b>Un séjour co-construit</b><span class="t">Les envies des jeunes guident les découvertes, les visites et la vie du séjour. L'équipe les accompagne pour transformer leurs idées en programme.</span></div></div>
-      <div class="fact"><div class="ic">6</div><div><b>Le profil recherché</b><span class="t">Dynamique, autonome, force de proposition, avec le sens de l'équipe et l'envie de construire avec les jeunes.</span></div></div>
     </div>
     <h2 style="margin-top:18px">Comment se déroule le questionnaire ?</h2>
-    <p class="muted">16 mises en situation, environ 5 minutes. Il n'y a ni bonne ni mauvaise réponse : l'objectif est de mieux vous connaître pour échanger ensemble ensuite.</p>
+    <p class="muted">16 mises en situation, environ 5 minutes.</p>
+    <div class="why"><b>Pourquoi ce questionnaire ?</b> Au vu du nombre de candidatures, il nous permet de faciliter le recrutement et de rechercher la complémentarité des profils au sein de l'équipe de 3. Il n'existe ni bonne ni mauvaise réponse : soyez simplement vous-même. Il prépare l'échange que nous aurons ensuite, sans le remplacer.</div>
     <div class="rule"><b>À savoir :</b> <span>pour chaque situation, choisissez <b>une seule réponse</b>, celle qui vous ressemble le plus, même si plusieurs vous tentent. Vous pouvez revenir en arrière à tout moment, ou quitter le test et le reprendre plus tard.</span></div>
     <div class="nav"><button class="btn ghost" id="btnStayBack">← Retour</button><button class="btn" id="btnStayGo">Commencer le test</button></div>
   </section>
@@ -144,7 +155,7 @@
 
   <!-- RÉSULTAT -->
   <section id="screenResult" class="card hidden">
-    <div id="testBanner" class="testbanner hidden"><span><span class="tag">MODE TEST</span> &nbsp;Ce résultat est enregistré comme test.</span><button class="btn small ghost" id="btnBackAdmin">Retour zone admin</button></div>
+    <div id="testBanner" class="testbanner noprint hidden"><span><span class="tag">MODE TEST</span> &nbsp;Ce résultat est enregistré comme test.</span><button class="btn small ghost" id="btnBackAdmin">Retour zone admin</button></div>
     <h1 id="resTitle">Votre façon d'animer</h1>
     <p class="muted" id="resIntro"></p>
     <div id="bars"></div>
@@ -153,7 +164,11 @@
     <div class="dtitle">Vos réponses en détail</div>
     <div id="detail"></div>
     <div class="notice">Un point de départ pour échanger ensemble, pas une étiquette.</div>
-    <p style="margin-top:14px"><button class="btn ghost hidden" id="btnCopy">Copier mon résultat</button></p>
+    <div class="noprint" style="margin-top:16px">
+      <button class="btn full" id="btnPdf">Enregistrer mon résultat en PDF</button>
+      <div class="muted" id="pdfStatus" style="margin-top:8px"></div>
+    </div>
+    <p class="noprint" style="margin-top:14px"><button class="btn ghost hidden" id="btnCopy">Copier mon résultat</button></p>
   </section>
 
   <!-- ADMIN : accueil -->
@@ -372,6 +387,8 @@ function finish(){
   send();
 }
 
+$("btnPdf").addEventListener("click", () => savePdf({el:$("screenResult"), filename:"Mon profil - "+state.prenom+" "+state.nom.toUpperCase()+".pdf", width:700}));
+
 /* ---------- envoi automatique par mail (silencieux) ---------- */
 function reportUrl(){ return rapportUrl({p:state.prenom,n:state.nom,a:state.answers.join(""),t:new Date().toISOString(),m:state.mode}); }
 function buildMessage(){
@@ -383,7 +400,8 @@ function buildMessage(){
     "Profil : " + profileText(s) + "\n" +
     "Scores (sur 16) : D " + s.D + " · I " + s.I + " · S " + s.S + " · C " + s.C + "\n" +
     "Date : " + date + "\n\n" +
-    ">>> VOIR LE RAPPORT VISUEL (graphiques et réponses en couleur) :\n" + reportUrl() + "\n\n" +
+    ">>> RAPPORT VISUEL (graphiques et réponses en couleur), à ouvrir dans le navigateur :\n\n" + reportUrl() + "\n\n" +
+    "Lien non cliquable ? Copiez-le en entier, sur une seule ligne, dans la barre d'adresse du navigateur.\n\n" +
     "Détail des réponses :\n" + detail;
 }
 async function sendOnce(){
@@ -425,8 +443,9 @@ const STORE = "disc_sofia_istanbul_v1";
 function loadRecords(){ try{ return JSON.parse(localStorage.getItem(STORE)||"[]"); }catch(e){ return []; } }
 function saveAll(a){ try{ localStorage.setItem(STORE, JSON.stringify(a)); }catch(e){} }
 function saveRecord(r){
-  const a = loadRecords(), key = r.p+"|"+r.n+"|"+r.t;
-  if(!a.some(x=>x.p+"|"+x.n+"|"+x.t===key)) a.push(r);
+  const k = x => x.p+"|"+x.n+"|"+x.a+"|"+Math.floor(new Date(x.t).getTime()/60000);
+  const a = loadRecords();
+  if(!a.some(x=>k(x)===k(r))) a.push(r);
   saveAll(a);
 }
 $("btnAdmin").addEventListener("click", () => show("screenAdmin"));
@@ -470,16 +489,14 @@ $("btnCsv").addEventListener("click", () => {
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="candidats-"+tab+".csv"; a.click();
 });
 $("btnImport").addEventListener("click", () => {
-  const txt=$("importBox").value, re=/rapport\.html#([A-Za-z0-9_-]+)/g; let m, added=0, seen=0;
+  const txt=$("importBox").value, re=/rapport\.html#([^\s"'<>)\]]+)/g; let m, added=0, seen=0;
   while((m=re.exec(txt))){
     seen++;
-    try{
-      const d=JSON.parse(b64decode(m[1]));
-      if(d && typeof d.a==="string" && d.a.length===16 && !/[^DISC]/.test(d.a) && d.p && d.n){
-        const before=loadRecords().length; saveRecord({m:d.m==="test"?"test":"reel",p:d.p,n:d.n,a:d.a,t:d.t||new Date().toISOString()});
-        if(loadRecords().length>before) added++;
-      }
-    }catch(e){}
+    const d=parseReport(m[1]);
+    if(d){
+      const before=loadRecords().length; saveRecord({m:d.m==="test"?"test":"reel",p:d.p,n:d.n,a:d.a,t:d.t});
+      if(loadRecords().length>before) added++;
+    }
   }
   $("importMsg").textContent = seen ? (added+" ajouté(s) sur "+seen+" lien(s) trouvé(s)") : "Aucun lien de rapport trouvé";
   if(added){ $("importBox").value=""; tab="reel"; renderList(); }

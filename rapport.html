@@ -13,6 +13,8 @@ body{margin:0;background:#f6f7fb;font-family:system-ui,-apple-system,"Segoe UI",
 .hero{position:relative;background:linear-gradient(135deg,#1c2541,#3a506b);color:#fff;padding:30px 40px 26px}
 .pdfbtn{position:absolute;top:18px;right:22px;background:#fff;color:#1c2541;border:0;border-radius:10px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 .pdfbtn:hover{background:#e9edf7}
+.pdfst{position:absolute;top:62px;right:22px;font-size:12px;opacity:.85}
+.dtitle{page-break-before:always}
 .co li{margin:9px 0;font-size:14px;list-style:none}.co ul{padding:0;margin:10px 0 0}.co .cr{color:#667085;font-size:13px}
 .hero .k{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .hero h1{margin:6px 0 4px;font-size:34px;line-height:1.15}
@@ -46,7 +48,9 @@ body{margin:0;background:#f6f7fb;font-family:system-ui,-apple-system,"Segoe UI",
 .qcard{margin-left:32px;margin-right:32px}
 .dtitle{margin:30px 32px 0;font-size:22px;font-weight:700}.dsub{margin:4px 32px 0;font-size:13px;color:#667085}
 @media(max-width:640px){
-  .hero{padding:24px 20px 20px}.hero h1{font-size:27px}
+  .hero{padding:20px 20px 20px}.hero h1{font-size:27px}
+  .pdfbtn{position:static;display:block;width:100%;margin:0 0 16px;padding:13px 15px;font-size:15px}
+  .pdfst{position:static;display:block;margin:-6px 0 12px}
   .sec,.qcard{margin-left:12px;margin-right:12px;padding:16px}
   .dtitle,.dsub,.foot{margin-left:14px;margin-right:14px}
   .blabel{width:150px;font-size:13px}.tname{width:105px;font-size:12px}
@@ -111,7 +115,7 @@ function render(d){
   const axes=LET4.map(L=>{const [x,y]=pt(L,16);const lx=cx+ax[L][0]*(R+26), ly=cy+ax[L][1]*(R+22);
     return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#dde2ec"/><circle cx="'+lx+'" cy="'+ly+'" r="15" fill="'+COL[L]+'"/><text x="'+lx+'" y="'+(ly+5)+'" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">'+L+'</text>'}).join("");
   const dots=LET4.map(L=>{const [x,y]=pt(L,sc[L]);return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+COL[L]+'" stroke="#fff" stroke-width="2"/>'}).join("");
-  const radar='<svg viewBox="-12 0 324 300" width="100%">'+rings+axes+'<polygon points="'+poly+'" fill="'+COL[main]+'33" stroke="'+COL[main]+'" stroke-width="2.5"/>'+dots+'</svg>';
+  const radar='<svg viewBox="-12 0 324 300" width="300" height="278" style="max-width:100%;height:auto">'+rings+axes+'<polygon points="'+poly+'" fill="'+COL[main]+'33" stroke="'+COL[main]+'" stroke-width="2.5"/>'+dots+'</svg>';
   const bars=rk.map(L=>'<div class="brow"><div class="blabel"><span class="badge" style="background:'+COL[L]+'">'+L+'</span>'+NAME[L]+' <small>· '+VERB[L]+'</small></div><div class="btrack"><div class="bfill" style="width:'+(sc[L]/16*100)+'%;background:'+COL[L]+'"></div></div><div class="bval">'+sc[L]+'<small>/16</small></div></div>').join("");
   // thèmes
   const themes=[...new Set(Q.map(q=>q.t))];
@@ -133,7 +137,7 @@ function render(d){
 
   document.title = "Rapport candidat - "+d.p+" "+d.n.toUpperCase();
   document.getElementById("root").innerHTML =
-   '<div class="hero"><button class="pdfbtn noprint" onclick="window.print()">Enregistrer en PDF</button><div class="k"><span class="sq"><i style="background:#2f6fd0"></i><i style="background:#d64545"></i><i style="background:#2f9e63"></i><i style="background:#e8a800"></i></span>Rapport candidat · Séjour Sofia / Istanbul</div>'+
+   '<div class="hero"><button class="pdfbtn noprint" id="pdfBtn">Enregistrer en PDF</button><div class="pdfst noprint" id="pdfStatus"></div><div class="k"><span class="sq"><i style="background:#2f6fd0"></i><i style="background:#d64545"></i><i style="background:#2f9e63"></i><i style="background:#e8a800"></i></span>Rapport candidat · Séjour Sofia / Istanbul</div>'+
    '<h1>'+esc(d.p)+' '+esc(d.n.toUpperCase())+(d.m==="test"?' <span style="background:#e08a00;border-radius:8px;font-size:14px;padding:3px 9px;vertical-align:middle">TEST</span>':'')+'</h1><div>Questionnaire rempli le '+date+'</div>'+
    '<div class="meta"><span>20 jeunes de 15 à 17 ans</span><span>Équipe de 3 animateurs</span><span>3 au 17 août 2027</span></div></div>'+
    '<div class="sec"><h2>Profil ressorti<small>sur 16 situations</small></h2><div class="verdict" style="border-left-color:'+COL[main]+';background:'+TINT[main]+'"><b>'+profileText(sc).replace(/ \((\d+\/16)\)/,' ($1)')+'</b></div>'+
@@ -146,12 +150,12 @@ function render(d){
    '<div class="sec q"><h2>Pour échanger en entretien</h2><ul style="margin:0;padding-left:20px">'+ASK[main].map(x=>'<li>'+x+'</li>').join("")+'</ul></div>'+
    '<div class="dtitle">Détail des 16 situations</div><div class="dsub">Chaque situation montre les 4 réactions possibles ; celle choisie par le candidat est colorée selon son profil.</div>'+cards;
 }
-try{
-  const d = JSON.parse(b64decode(location.hash.slice(1)));
-  if(!d || typeof d.a!=="string" || d.a.length!==16 || /[^DISC]/.test(d.a)) throw 0;
-  render(d);
-}catch(e){
-  document.getElementById("root").innerHTML = '<div style="padding:40px;text-align:center;color:#667085">Rapport introuvable : ouvrez le lien reçu par mail.</div>';
+const D0 = parseReport(location.hash);
+if(D0){
+  render(D0);
+  document.getElementById("pdfBtn").addEventListener("click", () => savePdf({el:document.getElementById("root"), filename:"Rapport candidat - "+D0.p+" "+D0.n.toUpperCase()+".pdf", width:900}));
+}else{
+  document.getElementById("root").innerHTML = '<div style="padding:40px;text-align:center;color:#667085">Rapport introuvable : ouvrez le lien reçu par mail, en le copiant en entier.</div>';
 }
 </script>
 </body>

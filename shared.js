@@ -138,7 +138,80 @@ async function isAdmin(p,n){ try{ return (await sha256hex(p.trim()+"|"+n.trim())
 function b64url(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
 function b64decode(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return decodeURIComponent(escape(atob(s))); }
 function rapportBase(){ return location.href.split("#")[0].replace(/[^\/]*$/,"") + "rapport.html"; }
-function rapportUrl(d){ return rapportBase() + "#" + b64url(JSON.stringify(d)); }
+/* Lien de rapport court : #prenom.nom.code.date[.t]  (l'ancien format base64 reste lisible) */
+const encP = x => encodeURIComponent(x).replace(/\./g,"%2E");
+function packAnswers(a){ let n=0; for(const ch of a) n=n*4+LET4.indexOf(ch); return n.toString(36).padStart(7,"0"); }
+function unpackAnswers(c){ let n=parseInt(c,36); const r=[]; for(let i=0;i<16;i++){ r.unshift(LET4[n%4]); n=Math.floor(n/4); } return r.join(""); }
+function rapportUrl(d){
+  return rapportBase()+"#"+[encP(d.p),encP(d.n),packAnswers(d.a),Math.floor(new Date(d.t).getTime()/60000).toString(36)].join(".")+(d.m==="test"?".t":"");
+}
+function parseReport(h){
+  try{
+    h=String(h||"").replace(/^#/,""); let d;
+    if(h.indexOf(".")>-1){
+      const q=h.split("."); if(q.length<4) return null;
+      d={p:decodeURIComponent(q[0]),n:decodeURIComponent(q[1]),a:unpackAnswers(q[2]),t:new Date(parseInt(q[3],36)*60000).toISOString(),m:q[4]==="t"?"test":"reel"};
+    } else d=JSON.parse(b64decode(h));
+    if(!d || typeof d.a!=="string" || d.a.length!==16 || /[^DISC]/.test(d.a) || !d.p || !d.n || isNaN(new Date(d.t))) return null;
+    return d;
+  }catch(e){ return null; }
+}
+/* Export PDF : impression sur ordinateur, vrai fichier PDF sur téléphone */
+function isMobile(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth<700; }
+function loadScript(src){ return new Promise((ok,ko)=>{ if(window.html2pdf) return ok(); const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+async function savePdf(o){
+  const say = t => { const e=document.getElementById(o.statusId||"pdfStatus"); if(e) e.textContent=t||""; };
+  document.title = o.filename.replace(/\.pdf$/,"");
+  if(!isMobile()){ window.print(); return; }
+  const el=o.el, sx=window.scrollX, sy=window.scrollY, w0=el.style.width, mw0=el.style.maxWidth;
+  try{
+    say("Préparation du PDF, quelques secondes...");
+    await loadScript("html2pdf.min.js");
+    window.scrollTo(0,0);
+    el.style.width=o.width+"px"; el.style.maxWidth="none";
+    const SC=1.5; let t1=[], t2=[], canvas=null, pdf=null;
+    const worker = html2pdf().set({
+      margin:[8,8,8,8], filename:o.filename, image:{type:"jpeg",quality:0.92},
+      html2canvas:{scale:SC,useCORS:true,width:o.width,windowWidth:o.width,scrollX:0,scrollY:0,
+        ignoreElements:e=>e.classList&&e.classList.contains("noprint"),
+        onclone:doc=>{ try{
+          const c=doc.querySelector(".html2pdf__container"), base=(c&&c.firstElementChild)||doc.body, br=base.getBoundingClientRect().top;
+          const q=sel=>Array.from(base.querySelectorAll(sel)).map(e=>(e.getBoundingClientRect().top-br)*SC).sort((x,y)=>x-y);
+          t1=q(".hero,.sec,.dtitle,.dsub,.qcard,.profile,.notice"); t2=q(".mrow,.trow,.brow,.co li,.two,.fact");
+        }catch(e){} }},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
+    }).from(el);
+    await worker.toCanvas().get("canvas",c=>{canvas=c;}).toPdf().get("pdf",p=>{pdf=p;});
+    /* découpe propre : on coupe uniquement entre deux blocs, jamais au milieu d'une carte */
+    const W=canvas.width, H=canvas.height, pageH=Math.floor(W*281/194);
+    const cuts=[0]; let y=0;
+    while(H-y>pageH){
+      const lim=y+pageH, min=y+pageH*0.35;
+      let c=t1.filter(t=>t>min&&t<=lim).pop();
+      if(c==null) c=t2.filter(t=>t>min&&t<=lim).pop();
+      if(c==null) c=lim;
+      cuts.push(Math.floor(c)); y=Math.floor(c);
+    }
+    cuts.push(H);
+    const old=pdf.getNumberOfPages();
+    for(let k=0;k<cuts.length-1;k++){
+      const sh=cuts[k+1]-cuts[k]; if(sh<4) continue;
+      const cv=document.createElement("canvas"); cv.width=W; cv.height=sh;
+      const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,W,sh); cx.drawImage(canvas,0,cuts[k],W,sh,0,0,W,sh);
+      pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",8,8,194,sh/W*194);
+    }
+    for(let i=old;i>=1;i--) pdf.deletePage(i);
+    const blob = pdf.output("blob");
+    el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy);
+    const file = new File([blob], o.filename, {type:"application/pdf"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:o.filename}); say(""); return; }
+      catch(e){ if(e && e.name==="AbortError"){ say(""); return; } }
+    }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=o.filename; document.body.appendChild(a); a.click(); a.remove();
+    say("PDF enregistré dans vos téléchargements.");
+  }catch(e){ el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy); say(""); window.print(); }
+}
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 /* Détail des 16 situations : les 4 réactions, celle choisie est colorée */
 function detailCards(ans){
