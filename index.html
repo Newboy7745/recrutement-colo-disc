@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Séjour Sofia / Istanbul : et vous, comment animez-vous ?</title>
+<style>
+  :root{
+    --D:#d64545; --I:#e8a800; --S:#2f9e63; --C:#2f6fd0;
+    --ink:#1f2933; --muted:#667085; --bg:#f6f7fb; --card:#fff; --line:#e4e7ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+  header.brand{display:flex;align-items:center;gap:10px;padding:8px 0 14px}
+  .dots{display:grid;grid-template-columns:14px 14px;gap:3px}
+  .dots i{width:14px;height:14px;border-radius:3px;display:block}
+  .dots i:nth-child(1){background:var(--C)}.dots i:nth-child(2){background:var(--D)}
+  .dots i:nth-child(3){background:var(--S)}.dots i:nth-child(4){background:var(--I)}
+  header.brand span{font-size:.85rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(20,30,50,.05)}
+  h1{font-size:1.55rem;margin:0 0 8px;line-height:1.2}
+  h2{font-size:1.15rem;margin:0 0 6px}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted);font-size:.92rem}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+  .pills span{background:#eef1f8;border-radius:999px;padding:5px 12px;font-size:.85rem}
+  label.f{display:block;font-weight:600;margin:14px 0 6px}
+  input[type=text]{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--line);border-radius:12px;font-family:inherit}
+  input[type=text]:focus{outline:none;border-color:var(--C)}
+  .btn{display:inline-block;border:0;border-radius:12px;padding:14px 20px;font-size:1rem;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;font-family:inherit}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
+  .btn.full{width:100%}
+  .notice{font-size:.82rem;color:var(--muted);background:#f3f5fa;border-radius:10px;padding:10px 12px;margin-top:16px}
+  .progress{height:6px;background:#e9ecf3;border-radius:99px;overflow:hidden;margin-bottom:6px}
+  .progress div{height:100%;width:0;background:var(--ink);transition:width .25s}
+  .meta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:14px}
+  .scene{font-size:1.08rem;font-weight:600;margin:4px 0 16px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;font-size:1rem;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .opt:hover{border-color:#9aa6bd}
+  .opt.sel{border-color:var(--ink);background:#f0f2f7}
+  .nav{display:flex;justify-content:space-between;margin-top:6px}
+  .hidden{display:none!important}
+  .bar{margin:10px 0}
+  .bar .row{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:3px}
+  .bar .track{height:12px;background:#eceff5;border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:99px;transition:width .6s}
+  .badge{display:inline-block;color:#fff;border-radius:10px;padding:3px 11px;font-weight:700;margin-right:6px}
+  .profile{border-left:6px solid var(--line);padding:4px 0 4px 14px;margin:16px 0}
+  .profile ul{margin:4px 0 10px;padding-left:20px}
+  .honey{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><div class="dots"><i></i><i></i><i></i><i></i></div><span>Séjour Sofia / Istanbul</span></header>
+
+  <!-- ACCUEIL -->
+  <section id="screenWelcome" class="card">
+    <h1>Et vous, comment animez-vous ?</h1>
+    <p>Deux semaines entre Sofia et Istanbul, 20 jeunes de 15 à 17 ans, une équipe de 3 animateurs et un séjour à construire avec les jeunes. Voici quelques mises en situation pour mieux connaître votre façon d'agir et de coopérer dans cette aventure.</p>
+    <div class="pills"><span>16 situations</span><span>≈ 5 minutes</span><span>Résultat immédiat</span></div>
+    <p class="muted">Il n'y a pas de bonne ou de mauvaise réponse. Pour chaque situation, choisissez la réaction qui vous ressemble <b>le plus</b> : celle que vous auriez spontanément, pas celle que vous pensez attendue.</p>
+    <label class="f" for="prenom">Votre prénom</label>
+    <input type="text" id="prenom" maxlength="40" autocomplete="given-name" placeholder="Ex. : Camille">
+    <div class="honey" aria-hidden="true"><label>Ne pas remplir <input type="text" id="botcheck" tabindex="-1" autocomplete="off"></label></div>
+    <p></p>
+    <button class="btn full" id="btnStart" disabled>Commencer</button>
+    <div class="notice">Outil de réflexion inspiré du DISC. Ce n'est ni un test officiel, ni un diagnostic, ni une étiquette définitive.</div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section id="screenQuiz" class="card hidden">
+    <div class="progress"><div id="progFill"></div></div>
+    <div class="meta"><span id="metaTheme"></span><span id="metaCount"></span></div>
+    <div class="scene" id="sceneText"></div>
+    <div id="options"></div>
+    <div class="nav">
+      <button class="btn ghost" id="btnPrev">← Précédent</button>
+      <button class="btn" id="btnNext" disabled>Suivant →</button>
+    </div>
+  </section>
+
+  <!-- RÉSULTAT -->
+  <section id="screenResult" class="card hidden">
+    <h1 id="resTitle">Votre façon d'animer</h1>
+    <p class="muted" id="resIntro"></p>
+    <div id="bars"></div>
+    <div id="profiles"></div>
+    <div class="notice">Un repère, pas une étiquette : on peut se reconnaître dans plusieurs profils, et chacun s'adapte selon la situation. Ce résultat est un point de départ pour échanger, pas une conclusion.</div>
+    <p style="margin-top:14px"><button class="btn ghost hidden" id="btnCopy">Copier mon résultat</button></p>
+  </section>
+</div>
+
+<script>
+/* =====================  À PERSONNALISER  ===================== */
+const CONFIG = {
+  // Clé gratuite Web3Forms : elle dirige les réponses vers votre boîte mail sans jamais l'afficher dans la page.
+  ACCESS_KEY: "VOTRE_CLE_WEB3FORMS",
+  OBJET_MAIL: "Candidat séjour Sofia/Istanbul"
+};
+/* ============================================================= */
+
+const LETTERS = {
+  D:{name:"Dominance",verb:"Agir",hex:"#d64545",
+     univers:"le goût du défi et du résultat",
+     atouts:["Décide vite et sait trancher","Stimulé par les difficultés et les imprévus","Tourné vers l'action concrète","Affirmé, il fait avancer le groupe"],
+     vigilance:["Peut manquer de patience","Penser à laisser la parole aux jeunes et à l'équipe","Veiller à écouter avant de décider"]},
+  I:{name:"Influence",verb:"Entraîner",hex:"#e8a800",
+     univers:"le plaisir partagé et l'imaginaire",
+     atouts:["Convivial, tonique, créatif","Sait donner envie et embarquer les jeunes","Apporte des idées originales","Crée une bonne ambiance dans l'équipe"],
+     vigilance:["Penser à organiser et planifier","Aller au bout des tâches moins ludiques","Prendre le temps d'écouter les autres"]},
+  S:{name:"Stabilité",verb:"Coopérer",hex:"#2f9e63",
+     univers:"l'harmonie du groupe et les repères relationnels",
+     atouts:["À l'écoute et respectueux de chacun","Calme, méthodique, fiable","Facilite l'entente dans l'équipe","Rassure les jeunes comme les collègues"],
+     vigilance:["Oser dire non ou donner son avis","Accepter plus facilement les changements","Exprimer ses frustrations plutôt que les garder"]},
+  C:{name:"Conformité",verb:"Structurer",hex:"#2f6fd0",
+     univers:"la règle, la précision et la préparation",
+     atouts:["Rigoureux, précis, bien préparé","Attentif à la sécurité et aux règles","Analyse les situations avec objectivité","Aime résoudre les problèmes"],
+     vigilance:["Décider plus vite quand c'est nécessaire","S'adapter à l'imprévu","Garder du temps pour le jeu et les ressentis"]}
+};
+
+/* 16 mises en situation, 4 réponses (une par lettre), présentées dans un ordre mélangé */
+const Q = [
+ // Thème 1 : Avec les jeunes
+ {t:"Avec les jeunes", s:"À Istanbul, les jeunes proposent trois visites différentes pour la journée et n'arrivent pas à se mettre d'accord.",
+  o:{D:"Je les fais voter rapidement et on retient le choix de la majorité pour avancer.",
+     I:"Je leur propose de défendre chacun leur idée avec enthousiasme, puis je cherche à les combiner dans une journée qui donne envie.",
+     S:"Je m'assure que chacun puisse s'exprimer, surtout les plus discrets, avant de chercher un accord.",
+     C:"Je les aide à comparer les options : horaires, coûts, trajets, faisabilité, avant de choisir."}},
+ {t:"Avec les jeunes", s:"À Sofia, un groupe de jeunes demande à sortir se promener seul en fin de journée.",
+  o:{D:"Je pose un cadre net (zones, horaires, binômes) et je donne ma réponse tout de suite.",
+     I:"Je propose de transformer la sortie en défi par petits groupes : le cadre devient un jeu.",
+     S:"J'écoute leur besoin d'autonomie et je cherche un compromis qui rassure les jeunes comme l'équipe.",
+     C:"Je vérifie les règles du séjour (autorisations, assurance, horaires) et je définis précisément les conditions."}},
+ {t:"Avec les jeunes", s:"Un jeune de 16 ans reste sur son téléphone et boude les activités depuis deux jours.",
+  o:{D:"Je lui parle franchement et je lui propose une responsabilité concrète dans le séjour.",
+     I:"J'essaie de lui redonner envie avec une activité qui le branche, une blague, une idée.",
+     S:"Je prends le temps de discuter avec lui, sans le brusquer, pour comprendre ce qui ne va pas.",
+     C:"Je rappelle les règles du séjour sur le téléphone et je regarde avec lui ce qui est possible."}},
+ {t:"Avec les jeunes", s:"Pendant le long trajet en train entre Sofia et Istanbul, l'ambiance s'alourdit : les jeunes s'ennuient et deux d'entre eux se disputent.",
+  o:{D:"Je les sépare rapidement et je pose un cadre précis pour le reste du trajet.",
+     I:"Je lance un jeu collectif ou un défi dans le wagon pour relancer l'ambiance.",
+     S:"Je discute avec chacun en tête-à-tête pour apaiser la situation.",
+     C:"Je rappelle les règles de vie du voyage et je reprends calmement les faits avec eux."}},
+ // Thème 2 : En équipe de 3
+ {t:"En équipe de 3", s:"Lors du week-end de préparation, il faut répartir les rôles dans l'équipe de 3 animateurs.",
+  o:{D:"Je propose une répartition tout de suite pour avancer.",
+     I:"Je lance des idées pour le séjour et je me propose pour ce qui est créatif et animation.",
+     S:"Je veille à ce que la répartition convienne à chacun et je prends ce qui reste.",
+     C:"Je propose un tableau précis : qui fait quoi, et pour quand."}},
+ {t:"En équipe de 3", s:"Un collègue ne fait pas sa part des tâches du quotidien (courses, comptes, rangement).",
+  o:{D:"Je lui en parle directement, dès aujourd'hui.",
+     I:"J'en parle sur un ton léger pour ne pas gâcher l'ambiance.",
+     S:"J'hésite à en parler et je cherche d'abord à comprendre ce qui se passe pour lui.",
+     C:"Je reprends ce qui avait été convenu et je le lui rappelle factuellement."}},
+ {t:"En équipe de 3", s:"Un collègue et vous n'êtes pas d'accord sur le programme du lendemain.",
+  o:{D:"Je défends mon idée avec des arguments et on tranche vite.",
+     I:"J'essaie de le convaincre en lui faisant imaginer le résultat.",
+     S:"Je cherche un compromis qui préserve la bonne entente.",
+     C:"Je propose de lister les avantages et les inconvénients de chaque option avant de décider."}},
+ {t:"En équipe de 3", s:"Après une journée de marche sous la chaleur, l'équipe est épuisée, mais le lendemain reste à organiser.",
+  o:{D:"Je lance un point de 15 minutes chrono : on décide l'essentiel et on arrête.",
+     I:"Je détends l'équipe avec un peu d'humour et on repart avec de l'énergie.",
+     S:"Je prends des nouvelles de chacun avant de parler d'organisation.",
+     C:"Je reprends les points de la journée et je note ce qu'il faut anticiper pour demain."}},
+ // Thème 3 : Imprévus à l'étranger
+ {t:"Imprévus à l'étranger", s:"Le train est retardé de plusieurs heures et vous êtes sur le quai avec 20 jeunes.",
+  o:{D:"Je prends la direction des opérations : décisions rapides, consignes claires.",
+     I:"Je maintiens le moral du groupe avec des jeux et de la bonne humeur.",
+     S:"Je rassure les jeunes et l'équipe et je reste disponible pour chacun.",
+     C:"Je vérifie les informations officielles, les billets et les possibilités, puis j'informe les responsables."}},
+ {t:"Imprévus à l'étranger", s:"Lors d'une visite en ville, vous réalisez qu'un jeune n'est plus avec le groupe.",
+  o:{D:"J'organise immédiatement les recherches en répartissant les zones.",
+     I:"Je garde le groupe calme et occupé pendant que mes collègues cherchent.",
+     S:"Je reste proche des jeunes pour les rassurer et je coordonne calmement avec mes collègues.",
+     C:"J'applique la procédure prévue : dernier endroit vu, point de rendez-vous, comptage, appels."}},
+ {t:"Imprévus à l'étranger", s:"Vous devez réserver un trajet ou un restaurant dans une langue que vous ne parlez pas.",
+  o:{D:"Je me lance, j'essaie et je corrige au fur et à mesure.",
+     I:"Je communique avec les gestes et le sourire, et j'embarque les jeunes dans l'aventure.",
+     S:"Je demande de l'aide autour de moi et je prends le temps de bien me faire comprendre.",
+     C:"Je prépare à l'avance les phrases utiles et je vérifie les informations avant de valider."}},
+ {t:"Imprévus à l'étranger", s:"Une activité choisie par les jeunes est annulée sur place, ou coûte bien plus cher que prévu.",
+  o:{D:"Je décide rapidement d'une alternative et je l'annonce.",
+     I:"Je présente cela comme l'occasion d'inventer mieux et je relance les idées.",
+     S:"J'explique la situation avec douceur et je recueille leurs réactions pour qu'ils se sentent entendus.",
+     C:"Je vérifie le budget restant et je propose des options chiffrées."}},
+ // Thème 4 : Initiative et autonomie
+ {t:"Initiative et autonomie", s:"On vous confie la préparation de la soirée du dernier soir à Istanbul.",
+  o:{D:"Je fixe un objectif ambitieux et je répartis les tâches.",
+     I:"Je pense d'abord à l'ambiance et à l'effet de surprise.",
+     S:"Je recueille les envies des jeunes pour que chacun y trouve sa place.",
+     C:"Je prépare un déroulé précis : horaires, lieu, matériel, plan B."}},
+ {t:"Initiative et autonomie", s:"Un jeune propose une idée originale que vous n'aviez pas du tout prévue.",
+  o:{D:"Je regarde vite si c'est faisable et je lui confie la responsabilité de la mettre en place.",
+     I:"Je m'enthousiasme et j'embarque le groupe dans l'idée.",
+     S:"Je l'encourage et je m'assure que les autres ont aussi envie d'y participer.",
+     C:"Je vérifie la faisabilité : coût, sécurité, temps nécessaire, autorisations."}},
+ {t:"Initiative et autonomie", s:"Au bilan de fin de séjour, ce que j'aimerais que les jeunes et l'équipe retiennent de moi :",
+  o:{D:"J'ai fait avancer les choses et on a atteint nos objectifs.",
+     I:"J'ai apporté de la bonne humeur et des idées nouvelles.",
+     S:"J'ai été à l'écoute et fiable pour tout le monde.",
+     C:"J'ai été rigoureux et tout était bien carré."}},
+ {t:"Initiative et autonomie", s:"Quelques jours avant l'arrivée à Istanbul, le lieu d'hébergement prévu change.",
+  o:{D:"Je m'adapte vite et je prends ma part en main.",
+     I:"J'y vois l'occasion d'une nouvelle aventure, ça me stimule.",
+     S:"J'ai besoin d'un peu de temps et de savoir comment cela va se passer pour l'équipe.",
+     C:"Je demande les détails : pourquoi, quand, et quelles conséquences sur le planning et la sécurité."}}
+];
+
+/* ---------- état ---------- */
+const state = { prenom:"", i:0, answers:new Array(Q.length).fill(null), order:[] };
+const $ = id => document.getElementById(id);
+const show = id => { ["screenWelcome","screenQuiz","screenResult"].forEach(s=>$(s).classList.add("hidden")); $(id).classList.remove("hidden"); window.scrollTo({top:0}); };
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+state.order = Q.map(()=>shuffle(["D","I","S","C"]));
+
+$("prenom").addEventListener("input", e => { $("btnStart").disabled = e.target.value.trim().length < 2; });
+$("btnStart").addEventListener("click", () => { state.prenom = $("prenom").value.trim(); state.i = 0; renderQ(); show("screenQuiz"); });
+
+function renderQ(){
+  const q = Q[state.i], n = Q.length;
+  $("progFill").style.width = (state.i/n*100)+"%";
+  $("metaTheme").textContent = q.t;
+  $("metaCount").textContent = "Situation " + (state.i+1) + " / " + n;
+  $("sceneText").textContent = q.s;
+  const box = $("options"); box.innerHTML = "";
+  state.order[state.i].forEach(L => {
+    const b = document.createElement("button");
+    b.className = "opt" + (state.answers[state.i]===L ? " sel":"");
+    b.textContent = q.o[L];
+    b.addEventListener("click", () => choose(L));
+    box.appendChild(b);
+  });
+  $("btnPrev").style.visibility = state.i===0 ? "hidden":"visible";
+  $("btnNext").disabled = state.answers[state.i]===null;
+  $("btnNext").textContent = state.i===n-1 ? "Voir mon résultat" : "Suivant →";
+}
+function choose(L){
+  state.answers[state.i] = L;
+  renderQ();
+  setTimeout(()=>{ if(state.answers[state.i]===L) next(); }, 350);
+}
+function next(){
+  if(state.answers[state.i]===null) return;
+  if(state.i < Q.length-1){ state.i++; renderQ(); window.scrollTo({top:0}); }
+  else finish();
+}
+$("btnNext").addEventListener("click", next);
+$("btnPrev").addEventListener("click", () => { if(state.i>0){ state.i--; renderQ(); } });
+
+/* ---------- calcul ---------- */
+function score(answers){
+  const s = {D:0,I:0,S:0,C:0};
+  answers.forEach(L => { if(L) s[L]++; });
+  return s;
+}
+function ranking(s){
+  const prio = ["D","I","S","C"];
+  return prio.slice().sort((a,b)=> s[b]-s[a] || prio.indexOf(a)-prio.indexOf(b));
+}
+function profileText(s){
+  const r = ranking(s), top = s[r[0]];
+  const ex = r.filter(L => s[L]===top);
+  if(ex.length===4) return "Profil très équilibré : les quatre tendances à égalité (" + top + "/16 chacune)";
+  if(ex.length>1) return "Profil équilibré entre " + ex.map(L=>LETTERS[L].name).join(", ").replace(/, ([^,]*)$/," et $1") + " (" + top + "/16 chacun)";
+  const sec = r[1];
+  return LETTERS[r[0]].name + " dominante (" + top + "/16)" + (s[sec]>0 ? ", puis " + LETTERS[sec].name + " (" + s[sec] + "/16)" : "");
+}
+function resultText(){
+  const s = score(state.answers);
+  return "Questionnaire séjour Sofia/Istanbul - " + state.prenom + "\n" +
+    "Profil : " + profileText(s) + "\n" +
+    "Scores (sur 16) : D " + s.D + " · I " + s.I + " · S " + s.S + " · C " + s.C;
+}
+
+/* ---------- résultat ---------- */
+function finish(){
+  const s = score(state.answers), r = ranking(s), top = s[r[0]];
+  $("resTitle").textContent = state.prenom + ", voici votre façon d'animer";
+  $("resIntro").textContent = "Votre tendance ressortie sur ces 16 situations. Elle peut varier selon le contexte.";
+  const bars = $("bars"); bars.innerHTML = "";
+  r.forEach(L => {
+    const d = document.createElement("div"); d.className = "bar";
+    d.innerHTML = '<div class="row"><span><span class="badge" style="background:'+LETTERS[L].hex+'">'+L+'</span>'+LETTERS[L].name+' · '+LETTERS[L].verb+'</span><b>'+s[L]+' / 16</b></div>' +
+      '<div class="track"><div class="fill" style="width:0;background:'+LETTERS[L].hex+'" data-w="'+(s[L]/16*100)+'"></div></div>';
+    bars.appendChild(d);
+  });
+  setTimeout(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"),50);
+
+  const dominants = r.filter(L => s[L]===top);
+  const show2 = dominants.length===1 ? [r[0], r[1]] : (dominants.length===4 ? [] : dominants);
+  const box = $("profiles"); box.innerHTML = "";
+  show2.forEach((L,idx) => {
+    const P = LETTERS[L], d = document.createElement("div");
+    d.className = "profile"; d.style.borderLeftColor = P.hex;
+    d.innerHTML = '<h2>'+(idx===0 && dominants.length===1 ? "Tendance dominante : " : (dominants.length===1 ? "Tendance secondaire : " : "Tendance forte : "))+P.name+' ('+P.verb+')</h2>' +
+      '<p class="muted">Son univers : '+P.univers+'.</p>' +
+      '<b>Vos atouts en équipe</b><ul>'+P.atouts.map(x=>'<li>'+x+'</li>').join("")+'</ul>' +
+      (idx===0 || dominants.length>1 ? '<b>Points d\'attention</b><ul>'+P.vigilance.map(x=>'<li>'+x+'</li>').join("")+'</ul>' : '');
+    box.appendChild(d);
+  });
+  show("screenResult");
+  send();
+}
+
+/* ---------- envoi automatique (silencieux) ---------- */
+function buildMessage(){
+  const detail = Q.map((q,i)=> String(i+1).padStart(2,"0")+" ["+q.t+"] "+state.answers[i]+" : "+q.o[state.answers[i]]).join("\n");
+  const date = new Date().toLocaleString("fr-FR",{timeZone:"Europe/Paris"});
+  return resultText() + "\n\nDate : " + date + "\n\nDétail des réponses :\n" + detail;
+}
+async function sendOnce(){
+  if(CONFIG.ACCESS_KEY.indexOf("VOTRE_CLE")===0) throw new Error("clé non renseignée");
+  const s = score(state.answers);
+  const res = await fetch("https://api.web3forms.com/submit",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body: JSON.stringify({
+      access_key: CONFIG.ACCESS_KEY,
+      subject: CONFIG.OBJET_MAIL+" - "+state.prenom+" - D"+s.D+" I"+s.I+" S"+s.S+" C"+s.C,
+      from_name: "Questionnaire candidats",
+      prenom: state.prenom,
+      profil: profileText(s),
+      message: buildMessage(),
+      botcheck: ""
+    })
+  });
+  const data = await res.json();
+  if(!(res.ok && data.success)) throw new Error(data.message||"erreur");
+}
+async function send(){
+  if($("botcheck").value) return; // robot
+  const waits = [0, 1500, 4000];
+  for(const w of waits){
+    if(w) await new Promise(r=>setTimeout(r,w));
+    try{ await sendOnce(); return; }catch(e){ console.warn("envoi:", e.message); }
+  }
+  $("btnCopy").classList.remove("hidden"); // dernier recours, sans message
+}
+$("btnCopy").addEventListener("click", async () => {
+  const t = resultText();
+  try{ await navigator.clipboard.writeText(t); $("btnCopy").textContent = "Copié"; }
+  catch(e){ window.prompt("Copiez ce texte :", t); }
+});
+</script>
+</body>
+</html>
