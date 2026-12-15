@@ -46,6 +46,15 @@
   .choice.sel{border-color:var(--ink);background:#eef0f6;font-weight:600}
   .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
   .hidden{display:none!important}
+  .sec{margin:20px 0 0}
+  .sec h2 small{font-weight:400;color:var(--muted);font-size:.8rem;margin-left:6px}
+  .verdict{border-left:6px solid var(--I);background:#fff5d6;border-radius:10px;padding:11px 14px;margin:8px 0 12px;font-weight:700;font-size:1.05rem}
+  .sumbox{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center}
+  .sumbox #radarBox{flex:0 0 auto;max-width:100%}.sumbox #bars{flex:1 1 250px;min-width:240px}
+  .trow{display:flex;align-items:center;gap:12px;margin:9px 0}.tname{width:170px;font-size:.84rem;font-weight:600}
+  .stack{flex:1;display:flex;height:28px;border-radius:9px;overflow:hidden;gap:2px}.seg{color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+  .ribbon{display:flex;gap:4px}.rb{flex:1;text-align:center}.rbd{color:#fff;font-weight:700;border-radius:8px;padding:8px 0;font-size:.85rem}.rbn{font-size:.68rem;color:var(--muted);margin-top:3px}
+  @media(max-width:520px){.tname{width:100px;font-size:.74rem}.rbd{padding:6px 0;font-size:.72rem;border-radius:6px}.ribbon{gap:3px}}
   .bar{margin:10px 0}
   .bar .row{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:3px}
   .bar .track{height:12px;background:#eceff5;border-radius:99px;overflow:hidden}
@@ -62,7 +71,7 @@
     .noprint,#modal,#screenWelcome,#screenStay,#screenQuiz,#screenAdmin,#screenList{display:none!important}
     .wrap{max-width:none;padding:0}
     #screenResult{display:block!important;border:0;box-shadow:none;padding:0}
-    .profile,.qcard,.bar{break-inside:avoid}
+    .profile,.qcard,.bar,.sec,.trow{break-inside:avoid}
     .dtitle{break-after:avoid;break-before:page}
   }
   /* admin */
@@ -162,9 +171,14 @@
       <button class="btn full" id="btnPdf">Enregistrer les résultats</button>
       <div class="muted" id="pdfStatus" style="margin-top:8px"></div>
     </div>
-    <div id="bars"></div>
+    <div class="sec"><h2>Votre profil <small>sur 16 situations</small></h2>
+      <div class="verdict" id="verdict"></div>
+      <div class="sumbox"><div id="radarBox"></div><div id="bars"></div></div>
+    </div>
     <div id="profiles"></div>
+    <div class="sec"><h2>Comment vous réagissez selon les situations <small>4 thèmes × 4 situations</small></h2><div id="themes"></div></div>
     <div id="coBox"></div>
+    <div class="sec"><h2>Vos 16 réponses d'un coup d'œil</h2><div id="ribbonBox"></div></div>
     <div class="dtitle">Vos réponses en détail</div>
     <div id="detail"></div>
     <div class="notice">Un point de départ pour l'échange que j'aurai avec vous, pas une étiquette.</div>
@@ -354,7 +368,13 @@ function resultText(){
 function finish(){
   const s = score(state.answers), r = ranking(s), top = s[r[0]];
   $("resTitle").textContent = state.prenom + ", voici vos résultats";
-  $("resIntro").textContent = "Votre tendance ressortie sur ces 16 situations. Elle peut varier selon le contexte.";
+  $("resIntro").textContent = "Voici ce qui ressort de vos 16 réponses. Cela peut varier selon le contexte.";
+  const topL = r[0];
+  $("verdict").innerHTML = profileText(s).replace(/ \((\d+\/16)\)/,' ($1)');
+  $("verdict").style.borderLeftColor = COL[topL]; $("verdict").style.background = TINT[topL];
+  $("radarBox").innerHTML = radarSvg(s, topL);
+  $("themes").innerHTML = themeRowsHtml(state.answers);
+  $("ribbonBox").innerHTML = ribbonHtml(state.answers);
   const bars = $("bars"); bars.innerHTML = "";
   r.forEach(L => {
     const d = document.createElement("div"); d.className = "bar";

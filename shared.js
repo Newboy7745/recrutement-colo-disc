@@ -169,7 +169,7 @@ async function savePdf(o){
     await loadScript("html2pdf.min.js");
     window.scrollTo(0,0);
     el.style.width=o.width+"px"; el.style.maxWidth="none";
-    const SC=1.5; let t1=[], t2=[], canvas=null, pdf=null;
+    const SC=1.5; let t1=[], t2=[], tF=[], canvas=null, pdf=null;
     const worker = html2pdf().set({
       margin:[8,8,8,8], filename:o.filename, image:{type:"jpeg",quality:0.92},
       html2canvas:{scale:SC,useCORS:true,width:o.width,windowWidth:o.width,scrollX:0,scrollY:0,
@@ -177,7 +177,7 @@ async function savePdf(o){
         onclone:doc=>{ try{
           const c=doc.querySelector(".html2pdf__container"), base=(c&&c.firstElementChild)||doc.body, br=base.getBoundingClientRect().top;
           const q=sel=>Array.from(base.querySelectorAll(sel)).map(e=>(e.getBoundingClientRect().top-br)*SC).sort((x,y)=>x-y);
-          t1=q(".hero,.sec,.dtitle,.dsub,.qcard,.profile,.notice"); t2=q(".mrow,.trow,.brow,.co li,.two,.fact");
+          t1=q(".hero,.sec,.dtitle,.dsub,.qcard,.profile,.notice"); t2=q(".mrow,.trow,.brow,.co li,.two,.fact"); tF=q(".dtitle");
         }catch(e){} }},
       jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
     }).from(el);
@@ -187,7 +187,8 @@ async function savePdf(o){
     const cuts=[0]; let y=0;
     while(H-y>pageH){
       const lim=y+pageH, min=y+pageH*0.35;
-      let c=t1.filter(t=>t>min&&t<=lim).pop();
+      let c=tF.filter(t=>t>y+4&&t<=lim)[0];
+      if(c==null) c=t1.filter(t=>t>min&&t<=lim).pop();
       if(c==null) c=t2.filter(t=>t>min&&t<=lim).pop();
       if(c==null) c=lim;
       cuts.push(Math.floor(c)); y=Math.floor(c);
@@ -219,4 +220,26 @@ function detailCards(ans){
     const opts=LET4.map(L=>{const ch=ans[i]===L;
       return '<div class="opt'+(ch?' chosen':'')+'" style="'+(ch?'background:'+TINT[L]+';border-color:'+COL[L]:'')+'"><span class="ob" style="background:'+(ch?COL[L]:'#c9cfdb')+'">'+L+'</span><span class="ot">'+q.o[L]+'</span>'+(ch?'<span class="tick" style="color:'+COL[L]+'">✓ choisi</span>':'')+'</div>'}).join("");
     return '<div class="qcard"><div class="qhead"><span class="qn">'+(i+1)+'</span><span class="qth">'+q.t+'</span></div><div class="qs">'+q.s+'</div><div class="og">'+opts+'</div></div>'}).join("");
+}
+
+
+/* ---- visuels du résultat (candidat) ---- */
+function radarSvg(sc, main){
+  const cx=150,cy=150,R=110, ax={D:[0,-1],I:[1,0],S:[0,1],C:[-1,0]};
+  const pt=(L,v)=>[cx+ax[L][0]*R*v/16, cy+ax[L][1]*R*v/16];
+  const poly=LET4.map(L=>pt(L,sc[L]).join(",")).join(" ");
+  const rings=[4,8,12,16].map(v=>'<polygon points="'+LET4.map(L=>pt(L,v).join(",")).join(" ")+'" fill="none" stroke="#dde2ec"/>').join("");
+  const axes=LET4.map(L=>{const [x,y]=pt(L,16);const lx=cx+ax[L][0]*(R+26), ly=cy+ax[L][1]*(R+22);
+    return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#dde2ec"/><circle cx="'+lx+'" cy="'+ly+'" r="15" fill="'+COL[L]+'"/><text x="'+lx+'" y="'+(ly+5)+'" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">'+L+'</text>'}).join("");
+  const dots=LET4.map(L=>{const [x,y]=pt(L,sc[L]);return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+COL[L]+'" stroke="#fff" stroke-width="2"/>'}).join("");
+  return '<svg viewBox="-12 0 324 300" width="280" height="259" style="max-width:100%;height:auto">'+rings+axes+'<polygon points="'+poly+'" fill="'+COL[main]+'33" stroke="'+COL[main]+'" stroke-width="2.5"/>'+dots+'</svg>';
+}
+function themeRowsHtml(ans){
+  const themes=[...new Set(Q.map(q=>q.t))];
+  return themes.map(t=>{const c={D:0,I:0,S:0,C:0};Q.forEach((q,i)=>{if(q.t===t)c[ans[i]]++});
+    const segs=LET4.filter(L=>c[L]).map(L=>'<div class="seg" style="flex:'+c[L]+';background:'+COL[L]+'">'+L+' '+c[L]+'</div>').join("");
+    return '<div class="trow"><div class="tname">'+t+'</div><div class="stack">'+segs+'</div></div>'}).join("");
+}
+function ribbonHtml(ans){
+  return '<div class="ribbon">'+ans.map((a,i)=>'<div class="rb"><div class="rbd" style="background:'+COL[a]+'">'+a+'</div><div class="rbn">'+(i+1)+'</div></div>').join("")+'</div>';
 }
