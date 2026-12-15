@@ -10,7 +10,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7fb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2933}
 .page{max-width:900px;margin:0 auto;padding-bottom:28px}
-.hero{background:linear-gradient(135deg,#1c2541,#3a506b);color:#fff;padding:30px 40px 26px}
+.hero{position:relative;background:linear-gradient(135deg,#1c2541,#3a506b);color:#fff;padding:30px 40px 26px}
+.pdfbtn{position:absolute;top:18px;right:22px;background:#fff;color:#1c2541;border:0;border-radius:10px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.pdfbtn:hover{background:#e9edf7}
+.co li{margin:9px 0;font-size:14px;list-style:none}.co ul{padding:0;margin:10px 0 0}.co .cr{color:#667085;font-size:13px}
 .hero .k{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .hero h1{margin:6px 0 4px;font-size:34px;line-height:1.15}
 .hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
@@ -49,6 +52,21 @@ body{margin:0;background:#f6f7fb;font-family:system-ui,-apple-system,"Segoe UI",
   .blabel{width:150px;font-size:13px}.tname{width:105px;font-size:12px}
   .mrow{grid-template-columns:1fr}.mrow .v{text-align:left}
   .sum .radar{flex:0 0 auto;width:100%;max-width:300px}
+}
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .noprint{display:none!important}
+  .page{max-width:none;padding:0}
+  .hero{padding:22px 26px 18px;border-radius:14px}
+  .hero h1{font-size:28px}
+  .sec{margin:12px 0 0;padding:16px 18px;box-shadow:none;break-inside:avoid}
+  .sec h2{break-after:avoid}
+  .mrow,.trow,.qcard,.verdict,.two>div{break-inside:avoid}
+  .dtitle{margin:0;break-before:page;break-after:avoid}
+  .dsub{margin:4px 0 0}
+  .qcard{margin:10px 0 0;padding:12px 14px}
+  .foot{display:none}
 }
 </style>
 </head>
@@ -106,16 +124,22 @@ function render(d){
   const mx=order.map(L=>{const f=FIT[L],me=doms.includes(L);
     return '<div class="mrow'+(me?' me':'')+'"><div><span class="badge" style="background:'+COL[L]+'">'+L+'</span><b>'+NAME[L]+'</b>'+(me?'<br><span class="me-tag">Profil du candidat</span>':'')+'</div><div><b>Atouts :</b> '+f.atouts+'<br><b>À échanger :</b> '+f.check+'</div><div class="v"><span class="pill '+f.v+'">'+(f.v==="ok"?"Bien aligné":"À échanger")+'</span></div></div>'}).join("");
   const T=TEAM[main];
+  const th1=themes[0], c1={D:0,I:0,S:0,C:0}; Q.forEach((q,i)=>{if(q.t===th1)c1[ans[i]]++});
+  const m1=Math.max(...LET4.map(L=>c1[L])), dom1=LET4.filter(L=>c1[L]===m1);
+  const seg1=LET4.filter(L=>c1[L]).map(L=>'<div class="seg" style="flex:'+c1[L]+';background:'+COL[L]+'">'+L+' '+c1[L]+'</div>').join("");
+  const coList=dom1.map(L=>'<li><span class="badge" style="background:'+COL[L]+'">'+L+'</span>'+LETTERS[L].coco+'</li>').join("");
+  const coChoices=Q.map((q,i)=>q.t===th1?'<li><span class="cr">'+esc(q.s)+'</span><br><span class="badge" style="background:'+COL[ans[i]]+'">'+ans[i]+'</span>'+esc(q.o[ans[i]])+'</li>':'').join("");
   const cards=detailCards(ans);
 
-  document.title = "Rapport : "+d.p+" "+d.n.toUpperCase();
+  document.title = "Rapport candidat - "+d.p+" "+d.n.toUpperCase();
   document.getElementById("root").innerHTML =
-   '<div class="hero"><div class="k"><span class="sq"><i style="background:#2f6fd0"></i><i style="background:#d64545"></i><i style="background:#2f9e63"></i><i style="background:#e8a800"></i></span>Rapport candidat · Séjour Sofia / Istanbul</div>'+
+   '<div class="hero"><button class="pdfbtn noprint" onclick="window.print()">Enregistrer en PDF</button><div class="k"><span class="sq"><i style="background:#2f6fd0"></i><i style="background:#d64545"></i><i style="background:#2f9e63"></i><i style="background:#e8a800"></i></span>Rapport candidat · Séjour Sofia / Istanbul</div>'+
    '<h1>'+esc(d.p)+' '+esc(d.n.toUpperCase())+(d.m==="test"?' <span style="background:#e08a00;border-radius:8px;font-size:14px;padding:3px 9px;vertical-align:middle">TEST</span>':'')+'</h1><div>Questionnaire rempli le '+date+'</div>'+
    '<div class="meta"><span>20 jeunes de 15 à 17 ans</span><span>Équipe de 3 animateurs</span><span>3 au 17 août 2027</span></div></div>'+
    '<div class="sec"><h2>Profil ressorti<small>sur 16 situations</small></h2><div class="verdict" style="border-left-color:'+COL[main]+';background:'+TINT[main]+'"><b>'+profileText(sc).replace(/ \((\d+\/16)\)/,' ($1)')+'</b></div>'+
    '<div class="sum"><div class="radar">'+radar+'</div><div class="bars">'+bars+'</div></div></div>'+
    '<div class="sec"><h2>Comment il réagit selon les situations<small>4 thèmes × 4 situations</small></h2>'+thRows+'</div>'+
+   '<div class="sec co"><h2>Dans la construction du séjour avec les jeunes<small>pédagogie du séjour</small></h2><div class="trow"><div class="tname">'+th1+'</div><div class="stack">'+seg1+'</div></div><ul>'+coList+'</ul><div style="margin-top:14px;font-weight:600;font-size:14px">Ses réponses sur ce thème</div><ul>'+coChoices+'</ul></div>'+
    '<div class="sec"><h2>Ses 16 réponses d\'un coup d\'œil</h2><div class="ribbon">'+ribbon+'</div></div>'+
    '<div class="sec"><h2>Ce que ce profil donne pour ce séjour</h2><div class="mx">'+mx+'</div></div>'+
    '<div class="sec"><h2>Dans une équipe de 3</h2><div class="two"><div class="good"><b>✅ Se complète bien avec</b><br>'+T.good+'</div><div class="warn"><b>⚠️ Tension possible avec</b><br>'+T.warn+'</div></div></div>'+

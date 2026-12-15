@@ -69,6 +69,21 @@
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   textarea{min-height:110px;font-size:.85rem}
   .twocol{display:flex;gap:8px}.twocol>*{flex:1}
+  .rule{display:block;line-height:1.4;background:#fff8e6;border:1px solid #f1dfae;border-radius:12px;padding:10px 13px;font-size:.93rem;margin:0 0 14px}
+  .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;min-height:34px}
+  .facts{display:grid;gap:10px;margin:14px 0}
+  .fact{display:flex;gap:12px;align-items:flex-start;background:#f6f7fb;border-radius:12px;padding:11px 13px}
+  .fact .ic{flex:0 0 34px;height:34px;border-radius:10px;background:#1f2933;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem}
+  .fact b{display:block;font-size:.95rem}
+  .fact span.t{font-size:.92rem;color:#3d4a5c}
+  .resume{background:#eef6ff;border:1px solid #c7dcf7;border-radius:12px;padding:12px 14px;margin-bottom:16px}
+  .resume .actions{margin-top:10px}
+  .modal{position:fixed;inset:0;background:rgba(20,28,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .mbox{position:relative;background:#fff;border-radius:16px;max-width:440px;width:100%;padding:26px 22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .mbox h2{margin:0 36px 8px 0}
+  .mx{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#eef0f6;color:#3d4a5c;font-size:1.4rem;line-height:1;cursor:pointer}
+  .mx:hover{background:#dfe3ee}
+  .mbtns{display:grid;gap:9px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -77,27 +92,49 @@
 
   <!-- ACCUEIL -->
   <section id="screenWelcome" class="card">
+    <div id="resumeBox" class="resume hidden">
+      <b id="resumeTitle"></b>
+      <div class="muted" id="resumeSub"></div>
+      <div class="actions"><button class="btn small" id="btnResume">Reprendre mon test</button><button class="btn small ghost" id="btnRestart">Recommencer à zéro</button></div>
+    </div>
     <h1>Et vous, comment animez-vous ?</h1>
-    <p>Deux semaines entre Sofia et Istanbul, 20 jeunes de 15 à 17 ans, une équipe de 3 animateurs et un séjour à construire avec les jeunes. Voici quelques mises en situation pour mieux connaître votre façon d'agir et de coopérer dans cette aventure.</p>
-    <div class="pills"><span>16 situations</span><span>≈ 5 minutes</span><span>Résultat immédiat</span></div>
-    <p class="muted">Il n'y a pas de bonne ou de mauvaise réponse. Pour chaque situation, choisissez la réaction qui vous ressemble <b>le plus</b> : celle que vous auriez spontanément, pas celle que vous pensez attendue.</p>
+    <p>Merci de votre intérêt pour ce séjour. Avant de découvrir les mises en situation, indiquez-nous qui vous êtes.</p>
     <label class="f" for="prenom">Votre prénom</label>
     <input type="text" id="prenom" maxlength="40" autocomplete="given-name" placeholder="Ex. : Camille">
     <label class="f" for="nom">Votre nom de famille</label>
     <input type="text" id="nom" maxlength="50" autocomplete="family-name" placeholder="Ex. : Durand">
     <div class="honey" aria-hidden="true"><label>Ne pas remplir <input type="text" id="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p></p>
-    <button class="btn full" id="btnStart" disabled>Commencer</button>
+    <button class="btn full" id="btnStart" disabled>Continuer</button>
     <button class="btn full warn hidden" id="btnAdmin">Zone admin · Mode TEST</button>
     <div class="notice">Outil de réflexion inspiré de la méthode du DISC. Ce n'est ni un test officiel, ni un diagnostic, ni une étiquette définitive.</div>
   </section>
 
+  <!-- RAPPEL DU SÉJOUR -->
+  <section id="screenStay" class="card hidden">
+    <h1>Le séjour en bref</h1>
+    <p class="muted">Un séjour pensé avec les jeunes, du début à la fin. Voici l'essentiel avant de commencer.</p>
+    <div class="facts">
+      <div class="fact"><div class="ic">1</div><div><b>Deux villes, deux semaines</b><span class="t">Une semaine à Sofia (Bulgarie), un transfert en train, puis une semaine à Istanbul (Turquie).</span></div></div>
+      <div class="fact"><div class="ic">2</div><div><b>Du 3 au 17 août 2027</b><span class="t">Séjour CCAS EDF, sous contrat d'engagement éducatif (CEE).</span></div></div>
+      <div class="fact"><div class="ic">3</div><div><b>20 jeunes de 15 à 17 ans</b><span class="t">Encadrés par une équipe de 3 animateurs.</span></div></div>
+      <div class="fact"><div class="ic">4</div><div><b>Un week-end de préparation</b><span class="t">Obligatoire et rémunéré, les 20 et 21 mars 2027, dans le sud de la France.</span></div></div>
+      <div class="fact"><div class="ic">5</div><div><b>Un séjour co-construit</b><span class="t">Les envies des jeunes guident les découvertes, les visites et la vie du séjour. L'équipe les accompagne pour transformer leurs idées en programme.</span></div></div>
+      <div class="fact"><div class="ic">6</div><div><b>Le profil recherché</b><span class="t">Dynamique, autonome, force de proposition, avec le sens de l'équipe et l'envie de construire avec les jeunes.</span></div></div>
+    </div>
+    <h2 style="margin-top:18px">Comment se déroule le questionnaire ?</h2>
+    <p class="muted">16 mises en situation, environ 5 minutes. Il n'y a ni bonne ni mauvaise réponse : l'objectif est de mieux vous connaître pour échanger ensemble ensuite.</p>
+    <div class="rule"><b>À savoir :</b> <span>pour chaque situation, choisissez <b>une seule réponse</b>, celle qui vous ressemble le plus, même si plusieurs vous tentent. Vous pouvez revenir en arrière à tout moment, ou quitter le test et le reprendre plus tard.</span></div>
+    <div class="nav"><button class="btn ghost" id="btnStayBack">← Retour</button><button class="btn" id="btnStayGo">Commencer le test</button></div>
+  </section>
+
   <!-- QUESTIONS -->
   <section id="screenQuiz" class="card hidden">
-    <div id="quizTestTag" class="hidden" style="margin-bottom:10px"><span class="tag">MODE TEST</span></div>
+    <div class="topline"><span id="quizTestTag" class="tag hidden">MODE TEST</span><span></span><button class="btn small ghost" id="btnQuit">Quitter le test</button></div>
     <div class="progress"><div id="progFill"></div></div>
     <div class="meta"><span id="metaTheme"></span><span id="metaCount"></span></div>
     <div class="scene" id="sceneText"></div>
+    <div class="rule"><b>Une seule réponse :</b> <span>choisissez celle qui vous ressemble le plus, même si plusieurs vous tentent.</span></div>
     <div id="options"></div>
     <div class="nav">
       <button class="btn ghost" id="btnPrev">← Précédent</button>
@@ -112,6 +149,7 @@
     <p class="muted" id="resIntro"></p>
     <div id="bars"></div>
     <div id="profiles"></div>
+    <div id="coBox"></div>
     <div class="dtitle">Vos réponses en détail</div>
     <div id="detail"></div>
     <div class="notice">Un point de départ pour échanger ensemble, pas une étiquette.</div>
@@ -149,6 +187,19 @@
   </section>
 </div>
 
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <button class="mx" id="mClose" aria-label="Fermer et rester sur le test">&times;</button>
+    <h2 id="mTitle">Quitter le test ?</h2>
+    <p class="muted" id="mText"></p>
+    <div class="mbtns">
+      <button class="btn" id="mSave">Enregistrer et quitter</button>
+      <button class="btn ghost" id="mDiscard">Quitter sans enregistrer</button>
+      <button class="btn ghost" id="mCancel">Annuler et rester sur le test</button>
+    </div>
+  </div>
+</div>
+
 <script src="shared.js"></script>
 <script>
 /* =====================  À PERSONNALISER  ===================== */
@@ -160,13 +211,12 @@ const CONFIG = {
 
 const state = { prenom:"", nom:"", i:0, answers:new Array(Q.length).fill(null), order:[], validated:false, mode:"reel" };
 const $ = id => document.getElementById(id);
-const SCREENS = ["screenWelcome","screenQuiz","screenResult","screenAdmin","screenList"];
+const SCREENS = ["screenWelcome","screenStay","screenQuiz","screenResult","screenAdmin","screenList"];
 const show = id => { SCREENS.forEach(s=>$(s).classList.add("hidden")); $(id).classList.remove("hidden"); window.scrollTo({top:0}); };
-function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
 function resetRun(mode){
   state.i=0; state.answers=new Array(Q.length).fill(null); state.validated=false; state.mode=mode;
-  state.order = Q.map(()=>shuffle(["D","I","S","C"]));
+  state.order = ORDER; // même ordre pour tous les candidats
   $("quizTestTag").classList.toggle("hidden", mode!=="test");
   $("testBanner").classList.toggle("hidden", mode!=="test");
   $("btnCopy").classList.add("hidden"); $("btnCopy").textContent="Copier mon résultat";
@@ -185,10 +235,70 @@ async function checkIdentity(){
 $("prenom").addEventListener("input", checkIdentity);
 $("nom").addEventListener("input", checkIdentity);
 $("btnStart").addEventListener("click", () => {
+  state.prenom=$("prenom").value.trim(); state.nom=$("nom").value.trim();
+  show("screenStay");
+});
+$("btnStayBack").addEventListener("click", () => show("screenWelcome"));
+$("btnStayGo").addEventListener("click", () => {
   resetRun("reel");
   state.prenom=$("prenom").value.trim(); state.nom=$("nom").value.trim();
+  saveProgress(); renderQ(); show("screenQuiz");
+});
+
+/* ---------- sauvegarde / reprise (sur cet appareil) ---------- */
+const PKEY = "disc_sofia_progress_v1";
+function saveProgress(){
+  if(state.mode!=="reel" || state.validated) return;
+  try{ localStorage.setItem(PKEY, JSON.stringify({p:state.prenom,n:state.nom,a:state.answers,i:state.i})); }catch(e){}
+}
+function loadProgress(){
+  try{ const d=JSON.parse(localStorage.getItem(PKEY)||"null");
+    if(d && d.p && d.n && Array.isArray(d.a) && d.a.length===Q.length && d.a.every(x=>x===null||"DISC".includes(x)) && Number.isInteger(d.i) && d.i>=0 && d.i<Q.length) return d; }catch(e){}
+  return null;
+}
+function clearProgress(){ try{ localStorage.removeItem(PKEY); }catch(e){} }
+function showResume(){
+  const d = loadProgress(), box = $("resumeBox");
+  if(!d){ box.classList.add("hidden"); return; }
+  const done = d.a.filter(x=>x!==null).length;
+  $("resumeTitle").textContent = "Test en cours : " + d.p + " " + d.n.toUpperCase();
+  $("resumeSub").textContent = done + " situation" + (done>1?"s":"") + " sur " + Q.length + " répondue" + (done>1?"s":"") + ". Vous pouvez reprendre là où vous vous étiez arrêté(e).";
+  box.classList.remove("hidden");
+}
+$("btnResume").addEventListener("click", () => {
+  const d = loadProgress(); if(!d){ showResume(); return; }
+  resetRun("reel");
+  state.prenom=d.p; state.nom=d.n; state.answers=d.a.slice(); state.i=d.i;
   renderQ(); show("screenQuiz");
 });
+$("btnRestart").addEventListener("click", () => { clearProgress(); showResume(); });
+showResume();
+
+/* ---------- quitter le test : fenêtre de confirmation ---------- */
+function openModal(){
+  const test = state.mode==="test";
+  $("mTitle").textContent = test ? "Quitter ce test ?" : "Quitter le test ?";
+  $("mText").textContent = test
+    ? "Ce test n'est pas terminé et ne sera pas enregistré."
+    : "Votre test n'est pas encore validé (situation " + (state.i+1) + " sur " + Q.length + "). Vous pouvez enregistrer vos réponses pour le reprendre plus tard, sur cet appareil.";
+  $("mSave").classList.toggle("hidden", test);
+  $("modal").classList.remove("hidden");
+  (test ? $("mDiscard") : $("mSave")).focus();
+}
+function closeModal(){ $("modal").classList.add("hidden"); }
+function leaveTest(){
+  closeModal();
+  if(state.mode==="test"){ show("screenAdmin"); return; }
+  $("prenom").value = state.prenom; $("nom").value = state.nom; checkIdentity();
+  showResume(); show("screenWelcome");
+}
+$("btnQuit").addEventListener("click", openModal);
+$("mClose").addEventListener("click", closeModal);
+$("mCancel").addEventListener("click", closeModal);
+$("modal").addEventListener("click", e => { if(e.target===$("modal")) closeModal(); });
+document.addEventListener("keydown", e => { if(e.key==="Escape" && !$("modal").classList.contains("hidden")) closeModal(); });
+$("mSave").addEventListener("click", () => { saveProgress(); leaveTest(); });
+$("mDiscard").addEventListener("click", () => { if(state.mode==="reel") clearProgress(); leaveTest(); });
 
 /* ---------- navigation : Suivant / Précédent uniquement ---------- */
 function renderQ(){
@@ -202,21 +312,21 @@ function renderQ(){
     const b = document.createElement("button");
     b.className = "choice" + (state.answers[state.i]===L ? " sel":"");
     b.textContent = q.o[L];
-    b.addEventListener("click", () => { if(state.validated) return; state.answers[state.i] = L; renderQ(); });
+    b.addEventListener("click", () => { if(state.validated) return; state.answers[state.i] = L; saveProgress(); renderQ(); });
     box.appendChild(b);
   });
-  $("btnPrev").style.visibility = state.i===0 ? "hidden":"visible";
   $("btnNext").disabled = state.answers[state.i]===null;
   $("btnNext").textContent = last ? "Valider mes réponses" : "Suivant →";
 }
 $("btnNext").addEventListener("click", () => {
   if(state.validated || state.answers[state.i]===null) return;
-  if(state.i < Q.length-1){ state.i++; renderQ(); window.scrollTo({top:0}); }
-  else if(state.answers.every(a=>a!==null)){ state.validated = true; finish(); }
+  if(state.i < Q.length-1){ state.i++; saveProgress(); renderQ(); window.scrollTo({top:0}); }
+  else if(state.answers.every(a=>a!==null)){ state.validated = true; clearProgress(); finish(); }
 });
 $("btnPrev").addEventListener("click", () => {
   if(state.validated) return;
-  if(state.i>0){ state.i--; renderQ(); window.scrollTo({top:0}); }
+  if(state.i>0){ state.i--; saveProgress(); renderQ(); window.scrollTo({top:0}); }
+  else show(state.mode==="test" ? "screenAdmin" : "screenStay");
 });
 
 /* ---------- résultat affiché au candidat ---------- */
@@ -250,6 +360,12 @@ function finish(){
       (idx===0 || dominants.length>1 ? '<b>À échanger ensemble</b><ul>'+P.echanges.map(x=>'<li>'+x+'</li>').join("")+'</ul>' : '');
     box.appendChild(d);
   });
+  const th1 = Q[0].t, c1 = {D:0,I:0,S:0,C:0};
+  Q.forEach((q,i)=>{ if(q.t===th1) c1[state.answers[i]]++; });
+  const m1 = Math.max(...LET4.map(L=>c1[L])), dom1 = LET4.filter(L=>c1[L]===m1);
+  $("coBox").innerHTML = '<div class="profile" style="border-left-color:'+COL[dom1[0]]+'"><h2>Dans la construction du séjour avec les jeunes</h2>' +
+    '<p class="muted">Sur les situations où l\'on construit le programme avec les jeunes, votre réaction ressort ainsi :</p>' +
+    '<ul style="list-style:none;padding:0">'+dom1.map(L=>'<li style="margin:8px 0"><span class="badge" style="background:'+COL[L]+'">'+L+'</span><b>'+LETTERS[L].name+' ('+LETTERS[L].verb+')</b> : '+LETTERS[L].coco+'</li>').join("")+'</ul></div>';
   $("detail").innerHTML = detailCards(state.answers);
   if(state.mode==="test") saveRecord({m:"test",p:state.prenom,n:state.nom,a:state.answers.join(""),t:new Date().toISOString()});
   show("screenResult");
