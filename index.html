@@ -109,7 +109,7 @@
       <div class="actions"><button class="btn small" id="btnResume">Reprendre mon test</button><button class="btn small ghost" id="btnRestart">Recommencer à zéro</button></div>
     </div>
     <h1>Et vous, comment animez-vous ?</h1>
-    <p>Merci de votre intérêt pour ce séjour. Avant de découvrir les mises en situation, indiquez-nous qui vous êtes.</p>
+    <p>Merci de votre intérêt pour ce séjour. Avant de découvrir les mises en situation, indiquez-moi qui vous êtes.</p>
     <label class="f" for="prenom">Votre prénom</label>
     <input type="text" id="prenom" maxlength="40" autocomplete="given-name" placeholder="Ex. : Camille">
     <label class="f" for="nom">Votre nom de famille</label>
@@ -134,7 +134,7 @@
     </div>
     <h2 style="margin-top:18px">Comment se déroule le questionnaire ?</h2>
     <p class="muted">16 mises en situation, environ 5 minutes.</p>
-    <div class="why"><b>Pourquoi ce questionnaire ?</b> Au vu du nombre de candidatures, il nous permet de faciliter le recrutement et de rechercher la complémentarité des profils au sein de l'équipe de 3. Il n'existe ni bonne ni mauvaise réponse : soyez simplement vous-même. Il prépare l'échange que nous aurons ensuite, sans le remplacer.</div>
+    <div class="why"><b>Pourquoi ce questionnaire ?</b> Au vu du nombre de candidatures, il me permet de faciliter le recrutement et de rechercher la complémentarité des profils au sein de l'équipe de 3. Il n'existe ni bonne ni mauvaise réponse : soyez simplement vous-même. Il prépare l'échange que j'aurai ensuite avec vous, sans le remplacer.</div>
     <div class="rule"><b>À savoir :</b> <span>pour chaque situation, choisissez <b>une seule réponse</b>, celle qui vous ressemble le plus, même si plusieurs vous tentent. Vous pouvez revenir en arrière à tout moment, ou quitter le test et le reprendre plus tard.</span></div>
     <div class="nav"><button class="btn ghost" id="btnStayBack">← Retour</button><button class="btn" id="btnStayGo">Commencer le test</button></div>
   </section>
@@ -167,7 +167,7 @@
     <div id="coBox"></div>
     <div class="dtitle">Vos réponses en détail</div>
     <div id="detail"></div>
-    <div class="notice">Un point de départ pour échanger ensemble, pas une étiquette.</div>
+    <div class="notice">Un point de départ pour l'échange que j'aurai avec vous, pas une étiquette.</div>
     <p class="noprint" style="margin-top:14px"><button class="btn ghost hidden" id="btnCopy">Copier mon résultat</button></p>
   </section>
 
@@ -372,7 +372,7 @@ function finish(){
     d.innerHTML = '<h2>'+(idx===0 && dominants.length===1 ? "Tendance dominante : " : (dominants.length===1 ? "Tendance secondaire : " : "Tendance forte : "))+P.name+' ('+P.verb+')</h2>' +
       '<p class="muted">Son univers : '+P.univers+'.</p>' +
       '<b>Vos atouts en équipe</b><ul>'+P.atouts.map(x=>'<li>'+x+'</li>').join("")+'</ul>' +
-      (idx===0 || dominants.length>1 ? '<b>À échanger ensemble</b><ul>'+P.echanges.map(x=>'<li>'+x+'</li>').join("")+'</ul>' : '');
+      (idx===0 || dominants.length>1 ? '<b>À échanger avec moi</b><ul>'+P.echanges.map(x=>'<li>'+x+'</li>').join("")+'</ul>' : '');
     box.appendChild(d);
   });
   const th1 = Q[0].t, c1 = {D:0,I:0,S:0,C:0};
@@ -382,7 +382,7 @@ function finish(){
     '<p class="muted">Sur les situations où l\'on construit le programme avec les jeunes, votre réaction ressort ainsi :</p>' +
     '<ul style="list-style:none;padding:0">'+dom1.map(L=>'<li style="margin:8px 0"><span class="badge" style="background:'+COL[L]+'">'+L+'</span><b>'+LETTERS[L].name+' ('+LETTERS[L].verb+')</b> : '+LETTERS[L].coco+'</li>').join("")+'</ul></div>';
   $("detail").innerHTML = detailCards(state.answers);
-  if(state.mode==="test") saveRecord({m:"test",p:state.prenom,n:state.nom,a:state.answers.join(""),t:new Date().toISOString()});
+  saveRecord({m:state.mode==="test"?"test":"reel",p:state.prenom,n:state.nom,a:state.answers.join(""),t:new Date().toISOString()});
   show("screenResult");
   send();
 }
@@ -488,17 +488,39 @@ $("btnCsv").addEventListener("click", () => {
     const s=score(r.a.split("")); return [r.p,r.n.toUpperCase(),r.t,s.D,s.I,s.S,s.C,profileText(s)].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";"); })).join("\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="candidats-"+tab+".csv"; a.click();
 });
+function parisDate(d,mo,y,h,mi,se){
+  const g=Date.UTC(y,mo-1,d,h,mi,se);
+  let off=60;
+  try{
+    const f=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Paris",timeZoneName:"longOffset"}).formatToParts(new Date(g)).find(x=>x.type==="timeZoneName").value;
+    const m=f.match(/GMT([+-])(\d+)(?::(\d+))?/); if(m) off=(m[1]==="-"?-1:1)*(parseInt(m[2],10)*60+parseInt(m[3]||"0",10));
+  }catch(e){}
+  return new Date(g-off*60000);
+}
+function parseMailBlock(b){
+  const me=b.match(/CANDIDAT\s*:\s*(.+)/); if(!me) return null;
+  const parts=me[1].trim().split(/\s+/); let k=parts.length-1;
+  while(k>1 && parts[k-1]===parts[k-1].toUpperCase() && /[A-ZÀ-Ý]/.test(parts[k-1])) k--;
+  const p=parts.slice(0,k).join(" "), n=parts.slice(k).join(" ");
+  const ans=[]; const re=/^\s*(\d{2})\s*\[[^\]]*\]\s*([DISC])\s*:/gm; let m;
+  while((m=re.exec(b))) ans[parseInt(m[1],10)-1]=m[2];
+  if(ans.length!==16 || ans.some(x=>!x)) return null;
+  const dm=b.match(/Date\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,à]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  const t=dm?parisDate(+dm[1],+dm[2],+dm[3],+dm[4],+dm[5],+(dm[6]||0)):new Date();
+  return {p:p,n:n,a:ans.join(""),t:t.toISOString(),m:/MODE TEST/.test(b)?"test":"reel"};
+}
 $("btnImport").addEventListener("click", () => {
-  const txt=$("importBox").value, re=/rapport\.html#([^\s"'<>)\]]+)/g; let m, added=0, seen=0;
-  while((m=re.exec(txt))){
-    seen++;
-    const d=parseReport(m[1]);
-    if(d){
-      const before=loadRecords().length; saveRecord({m:d.m==="test"?"test":"reel",p:d.p,n:d.n,a:d.a,t:d.t});
-      if(loadRecords().length>before) added++;
-    }
-  }
-  $("importMsg").textContent = seen ? (added+" ajouté(s) sur "+seen+" lien(s) trouvé(s)") : "Aucun lien de rapport trouvé";
+  const txt=$("importBox").value; let added=0, seen=0;
+  const add=(d)=>{ seen++; const before=loadRecords().length; saveRecord({m:d.m==="test"?"test":"reel",p:d.p,n:d.n,a:d.a,t:d.t}); if(loadRecords().length>before) added++; };
+  const blocks=txt.split(/(?=CANDIDAT\s*:)/);
+  blocks.forEach(b=>{
+    const links=[...b.matchAll(/rapport\.html#([^\s"'<>)\]]+)/g)];
+    let ok=false;
+    links.forEach(m=>{ const d=parseReport(m[1]); if(d){ add(d); ok=true; } });
+    if(!ok){ const d=parseMailBlock(b); if(d) add(d); }
+  });
+  if(!seen){ const re=/rapport\.html#([^\s"'<>)\]]+)/g; let m; while((m=re.exec(txt))){ const d=parseReport(m[1]); if(d) add(d); } }
+  $("importMsg").textContent = seen ? (added+" ajouté(s) sur "+seen+" résultat(s) trouvé(s)") : "Aucun résultat trouvé : collez le mail reçu en entier";
   if(added){ $("importBox").value=""; tab="reel"; renderList(); }
 });
 </script>
