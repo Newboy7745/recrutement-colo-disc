@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="shared.css">
+<title>Rapport candidat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2933}
+.page{max-width:900px;margin:0 auto;padding-bottom:28px}
+.hero{background:linear-gradient(135deg,#1c2541,#3a506b);color:#fff;padding:30px 40px 26px}
+.hero .k{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.hero h1{margin:6px 0 4px;font-size:34px;line-height:1.15}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hero .meta span{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 13px;font-size:13px}
+.sq{display:inline-grid;grid-template-columns:12px 12px;gap:3px;margin-right:10px;vertical-align:middle}.sq i{width:12px;height:12px;border-radius:3px;display:block}
+.sec{margin:22px 32px 0;background:#fff;border:1px solid #e4e7ee;border-radius:18px;padding:22px 24px}
+.sec h2{margin:0 0 14px;font-size:18px}.sec h2 small{font-weight:400;color:#667085;font-size:13px;margin-left:8px}
+.sum{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.sum .radar{flex:0 0 300px}.sum .bars{flex:1;min-width:280px}
+.verdict{border-left:6px solid #e8a800;background:#fff5d6;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.verdict b{font-size:20px}
+.brow{display:flex;align-items:center;gap:12px;margin:11px 0}.blabel{width:215px;font-size:15px}.blabel small{color:#667085}
+.badge{display:inline-block;color:#fff;border-radius:9px;padding:2px 10px;font-weight:700;margin-right:8px}
+.btrack{flex:1;height:16px;background:#eceff5;border-radius:99px;overflow:hidden}.bfill{height:100%;border-radius:99px}
+.bval{width:54px;text-align:right;font-weight:700;font-size:17px}.bval small{color:#667085;font-weight:400;font-size:12px}
+.trow{display:flex;align-items:center;gap:14px;margin:10px 0}.tname{width:200px;font-size:14px;font-weight:600}
+.stack{flex:1;display:flex;height:30px;border-radius:9px;overflow:hidden;gap:2px}.seg{color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ribbon{display:flex;gap:6px}.rb{flex:1;text-align:center}.rbd{color:#fff;font-weight:700;border-radius:9px;padding:9px 0;font-size:15px}.rbn{font-size:11px;color:#667085;margin-top:3px}
+.mx{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:130px 1fr 118px;gap:12px;align-items:start;background:#fafbfd;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.mrow.me{background:#fff5d6}
+.mrow .v{text-align:center}
+.pill{display:inline-block;border-radius:99px;padding:5px 11px;font-weight:700;font-size:12.5px;color:#fff}
+.ok{background:#2f9e63}.mid{background:#e08a00}
+.me-tag{display:inline-block;background:#1c2541;color:#fff;font-size:11px;border-radius:6px;padding:2px 7px;margin-top:5px}
+.two{display:flex;gap:14px;flex-wrap:wrap}.two>div{flex:1;min-width:240px;border-radius:12px;padding:13px 15px;font-size:14px}
+.good{background:#e6f5ec;border:1px solid #bfe3cd}.warn{background:#fff1df;border:1px solid #f3d3a6}
+.q li{margin:7px 0;font-size:14.5px}
+.foot{margin:20px 32px 0;font-size:12px;color:#667085;text-align:center}
+.qcard{margin-left:32px;margin-right:32px}
+.dtitle{margin:30px 32px 0;font-size:22px;font-weight:700}.dsub{margin:4px 32px 0;font-size:13px;color:#667085}
+@media(max-width:640px){
+  .hero{padding:24px 20px 20px}.hero h1{font-size:27px}
+  .sec,.qcard{margin-left:12px;margin-right:12px;padding:16px}
+  .dtitle,.dsub,.foot{margin-left:14px;margin-right:14px}
+  .blabel{width:150px;font-size:13px}.tname{width:105px;font-size:12px}
+  .mrow{grid-template-columns:1fr}.mrow .v{text-align:left}
+  .sum .radar{flex:0 0 auto;width:100%;max-width:300px}
+}
+</style>
+</head>
+<body>
+<div class="page" id="root"></div>
+<script src="shared.js"></script>
+<script>
+const NAME = {D:"Dominance",I:"Influence",S:"Stabilité",C:"Conformité"};
+const VERB = {D:"Agir",I:"Entraîner",S:"Coopérer",C:"Structurer"};
+
+/* Lecture pour le séjour (selon l'annonce) : à ajuster si besoin */
+const FIT = {
+  I:{atouts:"force de proposition, ambiance, énergie pour embarquer des ados de 15-17 ans.",check:"organisation et règles de sécurité, que l'on peut poser ensemble.",v:"ok"},
+  D:{atouts:"autonomie, décision rapide en cas d'imprévu (train, ville).",check:"la place donnée aux choix des jeunes dans la co-construction.",v:"ok"},
+  S:{atouts:"écoute, cohésion d'équipe, confiance des jeunes.",check:"la prise de décision en autonomie et le fait de dire non.",v:"mid"},
+  C:{atouts:"rigueur, sécurité, logistique.",check:"la souplesse quand le programme se construit avec les jeunes.",v:"mid"}
+};
+const TEAM = { // complémentarités et tensions (méthode du DISC)
+  D:{good:"Influence : l'élan de l'Influence + la décision de la Dominance (vision et exécution).",warn:"Stabilité : action contre patience, à anticiper dans les prises de décision."},
+  I:{good:"Dominance : l'élan de l'Influence + la décision de la Dominance (vision et exécution).",warn:"Conformité : procédure contre spontanéité, à anticiper dans la répartition des rôles."},
+  S:{good:"Conformité : la rigueur de la Conformité + l'écoute de la Stabilité (rigueur et cadre).",warn:"Dominance : action contre patience, à anticiper dans les prises de décision."},
+  C:{good:"Stabilité : la rigueur de la Conformité + l'écoute de la Stabilité (rigueur et cadre).",warn:"Influence : procédure contre spontanéité, à anticiper dans la répartition des rôles."}
+};
+const ASK = {
+  D:["« Raconte une situation où tu as dû écouter les jeunes avant de décider. »","« Comment réagis-tu quand l'équipe n'est pas d'accord avec ta décision ? »","« Un jeune propose une idée qui bouscule ton plan : que fais-tu ? »"],
+  I:["« Raconte une fois où tu as dû tenir un cadre strict alors que tu préférais improviser. »","« Comment fais-tu pour aller au bout d'une tâche moins fun (comptes, rangement, planning) ? »","« Un jeune propose une sortie risquée : comment réagis-tu ? »"],
+  S:["« Raconte une fois où tu as dû dire non à un jeune ou à un collègue. »","« Que fais-tu quand il faut trancher vite, seul, sans consensus ? »","« Comment réagis-tu quand le programme change au dernier moment ? »"],
+  C:["« Raconte une fois où tu as dû t'adapter alors que rien n'était prévu. »","« Comment laisses-tu les jeunes décider quand tu aurais préféré un cadre précis ? »","« Que fais-tu quand les règles ne couvrent pas la situation ? »"]
+};
+
+function render(d){
+  const ans = d.a.split("");
+  const sc = score(ans), rk = ranking(sc), top = sc[rk[0]];
+  const doms = rk.filter(L=>sc[L]===top);
+  const main = rk[0];
+  const date = new Date(d.t).toLocaleString("fr-FR",{timeZone:"Europe/Paris",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(" "," à ");
+  // radar
+  const cx=150,cy=150,R=110, ax={D:[0,-1],I:[1,0],S:[0,1],C:[-1,0]};
+  const pt=(L,v)=>[cx+ax[L][0]*R*v/16, cy+ax[L][1]*R*v/16];
+  const poly=LET4.map(L=>pt(L,sc[L]).join(",")).join(" ");
+  const rings=[4,8,12,16].map(v=>'<polygon points="'+LET4.map(L=>pt(L,v).join(",")).join(" ")+'" fill="none" stroke="#dde2ec"/>').join("");
+  const axes=LET4.map(L=>{const [x,y]=pt(L,16);const lx=cx+ax[L][0]*(R+26), ly=cy+ax[L][1]*(R+22);
+    return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#dde2ec"/><circle cx="'+lx+'" cy="'+ly+'" r="15" fill="'+COL[L]+'"/><text x="'+lx+'" y="'+(ly+5)+'" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">'+L+'</text>'}).join("");
+  const dots=LET4.map(L=>{const [x,y]=pt(L,sc[L]);return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+COL[L]+'" stroke="#fff" stroke-width="2"/>'}).join("");
+  const radar='<svg viewBox="-12 0 324 300" width="100%">'+rings+axes+'<polygon points="'+poly+'" fill="'+COL[main]+'33" stroke="'+COL[main]+'" stroke-width="2.5"/>'+dots+'</svg>';
+  const bars=rk.map(L=>'<div class="brow"><div class="blabel"><span class="badge" style="background:'+COL[L]+'">'+L+'</span>'+NAME[L]+' <small>· '+VERB[L]+'</small></div><div class="btrack"><div class="bfill" style="width:'+(sc[L]/16*100)+'%;background:'+COL[L]+'"></div></div><div class="bval">'+sc[L]+'<small>/16</small></div></div>').join("");
+  // thèmes
+  const themes=[...new Set(Q.map(q=>q.t))];
+  const thRows=themes.map(t=>{const c={D:0,I:0,S:0,C:0};Q.forEach((q,i)=>{if(q.t===t)c[ans[i]]++});
+    const segs=LET4.filter(L=>c[L]).map(L=>'<div class="seg" style="flex:'+c[L]+';background:'+COL[L]+'">'+L+' '+c[L]+'</div>').join("");
+    return '<div class="trow"><div class="tname">'+t+'</div><div class="stack">'+segs+'</div></div>'}).join("");
+  const ribbon=ans.map((a,i)=>'<div class="rb"><div class="rbd" style="background:'+COL[a]+'">'+a+'</div><div class="rbn">'+(i+1)+'</div></div>').join("");
+  // grille d'adéquation
+  const order=["I","D","S","C"];
+  const mx=order.map(L=>{const f=FIT[L],me=doms.includes(L);
+    return '<div class="mrow'+(me?' me':'')+'"><div><span class="badge" style="background:'+COL[L]+'">'+L+'</span><b>'+NAME[L]+'</b>'+(me?'<br><span class="me-tag">Profil du candidat</span>':'')+'</div><div><b>Atouts :</b> '+f.atouts+'<br><b>À échanger :</b> '+f.check+'</div><div class="v"><span class="pill '+f.v+'">'+(f.v==="ok"?"Bien aligné":"À échanger")+'</span></div></div>'}).join("");
+  const T=TEAM[main];
+  const cards=detailCards(ans);
+
+  document.title = "Rapport : "+d.p+" "+d.n.toUpperCase();
+  document.getElementById("root").innerHTML =
+   '<div class="hero"><div class="k"><span class="sq"><i style="background:#2f6fd0"></i><i style="background:#d64545"></i><i style="background:#2f9e63"></i><i style="background:#e8a800"></i></span>Rapport candidat · Séjour Sofia / Istanbul</div>'+
+   '<h1>'+esc(d.p)+' '+esc(d.n.toUpperCase())+(d.m==="test"?' <span style="background:#e08a00;border-radius:8px;font-size:14px;padding:3px 9px;vertical-align:middle">TEST</span>':'')+'</h1><div>Questionnaire rempli le '+date+'</div>'+
+   '<div class="meta"><span>20 jeunes de 15 à 17 ans</span><span>Équipe de 3 animateurs</span><span>3 au 17 août 2027</span></div></div>'+
+   '<div class="sec"><h2>Profil ressorti<small>sur 16 situations</small></h2><div class="verdict" style="border-left-color:'+COL[main]+';background:'+TINT[main]+'"><b>'+profileText(sc).replace(/ \((\d+\/16)\)/,' ($1)')+'</b></div>'+
+   '<div class="sum"><div class="radar">'+radar+'</div><div class="bars">'+bars+'</div></div></div>'+
+   '<div class="sec"><h2>Comment il réagit selon les situations<small>4 thèmes × 4 situations</small></h2>'+thRows+'</div>'+
+   '<div class="sec"><h2>Ses 16 réponses d\'un coup d\'œil</h2><div class="ribbon">'+ribbon+'</div></div>'+
+   '<div class="sec"><h2>Ce que ce profil donne pour ce séjour</h2><div class="mx">'+mx+'</div></div>'+
+   '<div class="sec"><h2>Dans une équipe de 3</h2><div class="two"><div class="good"><b>✅ Se complète bien avec</b><br>'+T.good+'</div><div class="warn"><b>⚠️ Tension possible avec</b><br>'+T.warn+'</div></div></div>'+
+   '<div class="sec q"><h2>Pour échanger en entretien</h2><ul style="margin:0;padding-left:20px">'+ASK[main].map(x=>'<li>'+x+'</li>').join("")+'</ul></div>'+
+   '<div class="dtitle">Détail des 16 situations</div><div class="dsub">Chaque situation montre les 4 réactions possibles ; celle choisie par le candidat est colorée selon son profil.</div>'+cards;
+}
+try{
+  const d = JSON.parse(b64decode(location.hash.slice(1)));
+  if(!d || typeof d.a!=="string" || d.a.length!==16 || /[^DISC]/.test(d.a)) throw 0;
+  render(d);
+}catch(e){
+  document.getElementById("root").innerHTML = '<div style="padding:40px;text-align:center;color:#667085">Rapport introuvable : ouvrez le lien reçu par mail.</div>';
+}
+</script>
+</body>
+</html>
