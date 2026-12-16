@@ -396,8 +396,7 @@ function renderResult(){
     d.className = "profile"; d.style.borderLeftColor = COL[L];
     d.innerHTML = '<h2>'+(idx===0 && dominants.length===1 ? "Tendance dominante : " : (dominants.length===1 ? "Tendance secondaire : " : "Tendance forte : "))+P.name+' ('+P.verb+')</h2>' +
       '<p class="muted">Son univers : '+P.univers+'.</p>' +
-      '<b>Vos atouts en équipe</b><ul>'+P.atouts.map(x=>'<li>'+x+'</li>').join("")+'</ul>' +
-      (idx===0 || dominants.length>1 ? '<b>À échanger avec moi</b><ul>'+P.echanges.map(x=>'<li>'+x+'</li>').join("")+'</ul>' : '');
+      '<b>Vos atouts en équipe</b><ul>'+P.atouts.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
     box.appendChild(d);
   });
   const th1 = Q[0].t, c1 = {D:0,I:0,S:0,C:0};
