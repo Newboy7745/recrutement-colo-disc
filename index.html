@@ -502,7 +502,12 @@ function saveRecord(r){
   if(!a.some(x=>k(x)===k(r))) a.push(r);
   saveAll(a);
 }
-$("btnAdmin").addEventListener("click", () => show("screenAdmin"));
+$("btnAdmin").addEventListener("click", () => { show("screenAdmin"); loadAdminX($("prenom").value.trim()+"|"+$("nom").value.trim()); });
+/* outils admin (équipe idéale, CV) : chargés seulement en zone admin */
+function loadAdminX(pass){
+  if(window.AdminX){ AdminX.unlock(pass); return; }
+  const s=document.createElement("script"); s.src="admin.js?v=1"; s.onload=()=>AdminX.unlock(pass); document.head.appendChild(s);
+}
 $("btnAdminExit").addEventListener("click", () => { $("prenom").value=""; $("nom").value=""; checkIdentity(); show("screenWelcome"); });
 $("btnRunTest").addEventListener("click", () => {
   const p=$("tPrenom").value.trim()||"Test", n=$("tNom").value.trim()||"Candidat";
