@@ -162,12 +162,12 @@ function loadScript(src){ return new Promise((ok,ko)=>{ if(window.html2pdf) retu
 async function savePdf(o){
   const say = t => { const e=document.getElementById(o.statusId||"pdfStatus"); if(e) e.textContent=t||""; };
   document.title = o.filename.replace(/\.pdf$/,"");
-  if(!isMobile()){ window.print(); return; }
   const el=o.el, sx=window.scrollX, sy=window.scrollY, w0=el.style.width, mw0=el.style.maxWidth;
   try{
     say("Préparation du PDF, quelques secondes...");
     await loadScript("html2pdf.min.js");
     window.scrollTo(0,0);
+    const fixCss=document.createElement("style"); fixCss.textContent=".html2pdf__container{left:0!important;right:auto!important;margin:0!important}"; document.head.appendChild(fixCss);
     el.style.width=o.width+"px"; el.style.maxWidth="none";
     const SC=1.5; let t1=[], t2=[], tF=[], canvas=null, pdf=null;
     const worker = html2pdf().set({
@@ -175,7 +175,7 @@ async function savePdf(o){
       html2canvas:{scale:SC,useCORS:true,width:o.width,windowWidth:o.width,scrollX:0,scrollY:0,
         ignoreElements:e=>e.classList&&e.classList.contains("noprint"),
         onclone:doc=>{ try{
-          const c=doc.querySelector(".html2pdf__container"), base=(c&&c.firstElementChild)||doc.body, br=base.getBoundingClientRect().top;
+          const c=doc.querySelector(".html2pdf__container"); const base=(c&&c.firstElementChild)||doc.body, br=base.getBoundingClientRect().top;
           const q=sel=>Array.from(base.querySelectorAll(sel)).map(e=>(e.getBoundingClientRect().top-br)*SC).sort((x,y)=>x-y);
           t1=q(".hero,.sec,.dtitle,.dsub,.qcard,.profile,.notice"); t2=q(".mrow,.trow,.brow,.co li,.two,.fact"); tF=q(".dtitle");
         }catch(e){} }},
@@ -203,15 +203,10 @@ async function savePdf(o){
     }
     for(let i=old;i>=1;i--) pdf.deletePage(i);
     const blob = pdf.output("blob");
-    el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy);
-    const file = new File([blob], o.filename, {type:"application/pdf"});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file], title:o.filename}); say(""); return; }
-      catch(e){ if(e && e.name==="AbortError"){ say(""); return; } }
-    }
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=o.filename; document.body.appendChild(a); a.click(); a.remove();
-    say("PDF enregistré dans vos téléchargements.");
-  }catch(e){ el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy); say(""); window.print(); }
+    fixCss.remove(); el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy);
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=o.filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+    say("PDF enregistré sur votre appareil (dossier Téléchargements).");
+  }catch(e){ document.querySelectorAll("style").forEach(x=>{ if(/html2pdf__container/.test(x.textContent)) x.remove(); }); el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy); say(""); window.print(); }
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 /* Détail des 16 situations : les 4 réactions, celle choisie est colorée */
