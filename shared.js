@@ -202,6 +202,7 @@ async function savePdf(o){
       pdf.addPage(); pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",8,8,194,sh/W*194);
     }
     for(let i=old;i>=1;i--) pdf.deletePage(i);
+    if(o.meta){ try{ pdf.setProperties({subject:"disc:"+o.meta, keywords:"disc:"+o.meta}); }catch(e){} }
     const blob = pdf.output("blob");
     fixCss.remove(); el.style.width=w0; el.style.maxWidth=mw0; window.scrollTo(sx,sy);
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=o.filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(a.href); }, 4000);

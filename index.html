@@ -129,7 +129,7 @@
     <div class="honey" aria-hidden="true"><label>Ne pas remplir <input type="text" id="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p></p>
     <button class="btn full" id="btnStart" disabled>Continuer</button>
-    <button class="btn full warn hidden" id="btnAdmin">Zone admin · Mode TEST</button>
+    <button class="btn full warn hidden" id="btnAdmin">Zone admin · Mode ADMIN</button>
     <div class="notice">Outil de réflexion inspiré de la méthode du DISC. Ce n'est ni un test officiel, ni un diagnostic, ni une étiquette définitive.</div>
   </section>
 
@@ -191,7 +191,7 @@
 
   <!-- ADMIN : accueil -->
   <section id="screenAdmin" class="card hidden">
-    <h1>Zone admin <span class="tag">MODE TEST</span></h1>
+    <h1>Zone admin <span class="tag">MODE ADMIN</span></h1>
     <p class="muted">Faites le questionnaire comme un candidat, puis consultez les résultats réels et les tests, séparément.</p>
     <label class="f">Identité du candidat de test</label>
     <div class="twocol"><input type="text" id="tPrenom" value="Test" placeholder="Prénom"><input type="text" id="tNom" value="Candidat" placeholder="Nom"></div>
@@ -215,9 +215,12 @@
       <button class="btn small ghost" id="btnListBack">Retour</button>
     </div>
     <h2 style="margin-top:22px">Ajouter des résultats réels</h2>
-    <p class="muted">Collez ici le texte d'un ou de plusieurs mails reçus (ou directement les liens « rapport »). Les candidats sont ajoutés à la liste « Réels », sans doublon.</p>
-    <textarea id="importBox" placeholder="Collez les mails ou les liens ici"></textarea>
-    <div class="actions"><button class="btn small" id="btnImport">Importer</button><span id="importMsg" class="muted" style="align-self:center"></span></div>
+    <p class="muted">Importez le PDF ou la capture d'écran du résultat qu'un candidat vous a envoyé, ou collez le texte du mail reçu. Le candidat est ajouté à la liste « Réels » sans doublon, et compte tout de suite dans l'équipe idéale.</p>
+    <div class="actions"><button class="btn" id="btnImportFile">📎 Importer un fichier (PDF ou capture)</button></div>
+    <input type="file" id="importFile" accept="application/pdf,image/*,.txt,.eml,.html" multiple hidden>
+    <textarea id="importBox" placeholder="Ou collez ici le texte du mail reçu"></textarea>
+    <div class="actions"><button class="btn small ghost" id="btnImport">Importer le texte collé</button></div>
+    <p id="importMsg" class="muted" style="margin-top:8px"></p>
   </section>
 </div>
 
@@ -440,7 +443,7 @@ function showInApp(){
   });
 }
 
-$("btnPdf").addEventListener("click", () => inApp() ? showInApp() : savePdf({el:$("screenResult"), filename:"Mon profil - "+state.prenom+" "+state.nom.toUpperCase()+".pdf", width:700}));
+$("btnPdf").addEventListener("click", () => inApp() ? showInApp() : savePdf({el:$("screenResult"), filename:"Mon profil - "+state.prenom+" "+state.nom.toUpperCase()+".pdf", width:700, meta:resultViewUrl().split("?r=")[1]}));
 
 /* ---------- envoi automatique par mail (silencieux) ---------- */
 function reportUrl(){ return rapportUrl({p:state.prenom,n:state.nom,a:state.answers.join(""),t:new Date().toISOString(),m:state.mode}); }
@@ -506,7 +509,7 @@ $("btnAdmin").addEventListener("click", () => { show("screenAdmin"); loadAdminX(
 /* outils admin (équipe idéale, CV) : chargés seulement en zone admin */
 function loadAdminX(pass){
   if(window.AdminX){ AdminX.unlock(pass); return; }
-  const s=document.createElement("script"); s.src="admin.js?v=1"; s.onload=()=>AdminX.unlock(pass); document.head.appendChild(s);
+  const s=document.createElement("script"); s.src="admin.js?v=2"; s.onload=()=>AdminX.unlock(pass); document.head.appendChild(s);
 }
 $("btnAdminExit").addEventListener("click", () => { $("prenom").value=""; $("nom").value=""; checkIdentity(); show("screenWelcome"); });
 $("btnRunTest").addEventListener("click", () => {
@@ -601,8 +604,22 @@ function parseMailBlock(b){
   const t=dm?parisDate(+dm[1],+dm[2],+dm[3],+dm[4],+dm[5],+(dm[6]||0)):new Date();
   return {p:p,n:n,a:ans.join(""),t:t.toISOString(),m:/MODE TEST/.test(b)?"test":"reel"};
 }
+$("btnImportFile").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  const files=Array.from(e.target.files||[]); e.target.value=""; if(!files.length) return;
+  $("importMsg").textContent="Lecture de "+files.length+" fichier(s)...";
+  try{ const r = window.AdminX ? await AdminX.importFiles(files) : {msg:"Ouvrez d'abord la zone admin."}; $("importMsg").textContent=r.msg; if(r.added){ tab="reel"; renderList(); } }
+  catch(err){ $("importMsg").textContent="Le fichier n'a pas pu être lu."; }
+});
 $("btnImport").addEventListener("click", () => {
-  const txt=$("importBox").value; let added=0, seen=0;
+  const txt=$("importBox").value;
+  if(!txt.trim()){ $("importFile").click(); return; }
+  const r=importText(txt);
+  $("importMsg").textContent = r.seen ? (r.added+" ajouté(s) sur "+r.seen+" résultat(s) trouvé(s)") : "Aucun résultat trouvé dans ce texte : collez le mail reçu en entier, ou importez le fichier.";
+  if(r.added){ $("importBox").value=""; tab="reel"; renderList(); }
+});
+function importText(txt){
+  let added=0, seen=0;
   const add=(d)=>{ seen++; const before=loadRecords().length; saveRecord({m:d.m==="test"?"test":"reel",p:d.p,n:d.n,a:d.a,t:d.t}); if(loadRecords().length>before) added++; };
   const blocks=txt.split(/(?=CANDIDAT\s*:)/);
   blocks.forEach(b=>{
@@ -612,9 +629,9 @@ $("btnImport").addEventListener("click", () => {
     if(!ok){ const d=parseMailBlock(b); if(d) add(d); }
   });
   if(!seen){ const re=/rapport\.html#([^\s"'<>)\]]+)/g; let m; while((m=re.exec(txt))){ const d=parseReport(m[1]); if(d) add(d); } }
-  $("importMsg").textContent = seen ? (added+" ajouté(s) sur "+seen+" résultat(s) trouvé(s)") : "Aucun résultat trouvé : collez le mail reçu en entier";
-  if(added){ $("importBox").value=""; tab="reel"; renderList(); }
-});
+  if(!seen){ const re=/[?&]r=([^\s&#"'<>)\]]+)/g; let m; while((m=re.exec(txt))){ const d=parseReport(m[1]); if(d) add(d); } }
+  return {added, seen};
+}
 
 /* ouverture d'un résultat par lien personnel (?r=...) : affichage seul, aucun mail envoyé */
 (function(){

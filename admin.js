@@ -35,11 +35,102 @@ const idbDel = k => idbDo("readwrite", st=>st.delete(k));
 async function idbAll(){ const db=await idb(); return new Promise((ok,ko)=>{ const out={}; const tx=db.transaction("cv","readonly"); const c=tx.objectStore("cv").openCursor(); c.onsuccess=()=>{ const cur=c.result; if(cur){ out[cur.key]=cur.value; cur.continue(); } }; tx.oncomplete=()=>ok(out); tx.onerror=()=>ko(tx.error); }); }
 let LOCALCV = {};
 
+/* ---------- lecture des fichiers (PDF, Word, images) ---------- */
+const abs = u => new URL(u, location.href).href;
+function loadJs(src){ return new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=ko; document.head.appendChild(s); }); }
+let PDFJS=null, OCRW=null, SCORE=false;
+async function pdfjs(){ if(PDFJS) return PDFJS; const m=await import(abs("lib/pdf.min.mjs")); m.GlobalWorkerOptions.workerSrc=abs("lib/pdf.worker.min.mjs"); PDFJS=m; return m; }
+async function mammothLib(){ if(!window.mammoth) await loadJs("lib/mammoth.browser.min.js"); return window.mammoth; }
+async function scorer(){ if(!SCORE){ await loadJs("lib/cvscore.js"); SCORE=true; } return window.scoreCv; }
+async function ocr(img){
+  if(!OCRW){ if(!window.Tesseract) await loadJs("lib/tesseract/tesseract.min.js");
+    const base=abs("lib/tesseract/"); OCRW = await Tesseract.createWorker("fra", 1, {workerPath:base+"worker.min.js", corePath:base, langPath:base.replace(/\/$/,""), gzip:true}); }
+  const r = await OCRW.recognize(img); return r.data.text||"";
+}
+const isPdf = (t,n) => t==="application/pdf" || /\.pdf$/i.test(n||"");
+const isDocx = (t,n) => /wordprocessingml|msword/.test(t||"") || /\.docx?$/i.test(n||"");
+const isImg = (t,n) => /^image\//.test(t||"") || /\.(jpe?g|png|webp|heic)$/i.test(n||"");
+async function openPdf(blob){ const lib=await pdfjs(); return lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; }
+async function renderPage(doc, i, scale){ const pg=await doc.getPage(i), vp=pg.getViewport({scale}); const cv=document.createElement("canvas"); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
+  const cx=cv.getContext("2d",{willReadFrequently:true}); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:cx, viewport:vp}).promise; return cv; }
+function imageToCanvas(blob){ return new Promise((ok,ko)=>{ const u=URL.createObjectURL(blob), im=new Image(); im.onload=()=>{ const cv=document.createElement("canvas"); cv.width=im.naturalWidth; cv.height=im.naturalHeight; const cx=cv.getContext("2d",{willReadFrequently:true}); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0); URL.revokeObjectURL(u); ok(cv); }; im.onerror=()=>{ URL.revokeObjectURL(u); ko(new Error("image")); }; im.src=u; }); }
+async function textOf(blob, type, name){
+  if(isPdf(type,name)){ const doc=await openPdf(blob); let t=""; const n=Math.min(doc.numPages,4);
+    for(let i=1;i<=n;i++){ const c=await (await doc.getPage(i)).getTextContent(); t+=c.items.map(x=>x.str).join(" ")+"\n"; }
+    if(t.replace(/\s/g,"").length<150){ t=""; for(let i=1;i<=n;i++) t+=await ocr(await renderPage(doc,i,2))+"\n"; }
+    return t; }
+  if(isDocx(type,name)){ const m=await mammothLib(); return (await m.extractRawText({arrayBuffer:await blob.arrayBuffer()})).value||""; }
+  if(isImg(type,name)) return ocr(blob);
+  return "";
+}
+async function analyzeLocal(key){
+  const e=LOCALCV[key]; if(!e) return;
+  toast("Lecture du CV de "+e.p+" "+String(e.n).toUpperCase()+"...", true);
+  try{ const t=await textOf(e.blob, e.type, e.name); const sc=await scorer(); e.auto = t.replace(/\s/g,"").length>60 ? sc(t) : null; e.autoTried=true;
+    await idbPut(key, e); LOCALCV=await idbAll();
+    toast(e.auto ? "Note automatique de "+e.p+" : "+String(e.auto.exp).replace(".",",")+"/5" : "Texte du CV illisible : donnez une note à la main.");
+  }catch(err){ e.autoTried=true; try{ await idbPut(key, e); LOCALCV=await idbAll(); }catch(e2){} toast("Le CV n'a pas pu être lu automatiquement : donnez une note à la main."); }
+}
+let toastT=null;
+function toast(msg, stay){ let el=$("axToast"); if(!el){ el=document.createElement("div"); el.id="axToast"; document.body.appendChild(el); }
+  el.textContent=msg; el.classList.add("on"); clearTimeout(toastT); if(!stay) toastT=setTimeout(()=>el.classList.remove("on"), 3500); }
+
+/* ---------- import d'un résultat depuis un fichier ---------- */
+function detectRibbon(cv){
+  const w=cv.width, h=cv.height, data=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,w,h).data;
+  const P={D:[214,69,69],I:[232,168,0],S:[47,158,99],C:[47,111,208]}, Ls=["D","I","S","C"];
+  const cls=i=>{ const r=data[i],g=data[i+1],b=data[i+2]; let best=null,bd=2300; for(const L of Ls){ const c=P[L], d=(r-c[0])*(r-c[0])+(g-c[1])*(g-c[1])+(b-c[2])*(b-c[2]); if(d<bd){bd=d;best=L;} } return best; };
+  const minW=Math.max(6, w*0.012);
+  const rowRuns=y=>{ const runs=[]; let cur=null, st=0;
+    for(let x=0;x<=w;x++){ const L = x<w ? cls((y*w+x)*4) : null; if(L!==cur){ if(cur && x-st>=minW) runs.push({L:cur,x0:st,x1:x}); cur=L; st=x; } }
+    if(runs.length!==16) return null;
+    const ws=runs.map(r=>r.x1-r.x0), mx=Math.max(...ws), mn=Math.min(...ws), avg=ws.reduce((a,b)=>a+b,0)/16;
+    if(mx/mn>1.4) return null;
+    for(let i=1;i<16;i++){ const g=runs[i].x0-runs[i-1].x1; if(g<1 || g>avg*0.7) return null; }
+    return runs.map(r=>r.L).join(""); };
+  for(let y=0;y<h-4;y++){ const a=rowRuns(y); if(a && rowRuns(y+2)===a) return a; }
+  return null;
+}
+function splitName(s){
+  const parts=String(s||"").replace(/[_]+/g," ").replace(/\s*\(\d+\)\s*$/,"").trim().split(/\s+/).filter(Boolean); if(parts.length<2) return null;
+  let k=parts.length; while(k>1 && /^[A-ZÀ-Ý][A-ZÀ-Ý'’-]+$/.test(parts[k-1])) k--;
+  if(k===parts.length) k=parts.length-1;
+  return {p:parts.slice(0,k).join(" "), n:parts.slice(k).join(" ")};
+}
+function nameFromFile(fn){ const m=String(fn).replace(/_/g," ").match(/(?:mon profil|rapport candidat|rapport dacm|rapport|resultats?|résultats?)\s*[-–_ ]+\s*(.+?)\.(?:pdf|png|jpe?g|webp)$/i); return m ? splitName(m[1].replace(/_-_/g," ")) : null; }
+async function importFiles(files){
+  let added=0, found=0; const notes=[];
+  for(const f of files){
+    const name=f.name||"fichier", type=f.type||"";
+    try{
+      if(/^text\/|message/.test(type) || /\.(txt|eml|html?)$/i.test(name)){ const r=importText(await f.text()); added+=r.added; found+=r.seen; if(!r.seen) notes.push(name+" : aucun résultat dans ce texte"); continue; }
+      let d=null;
+      if(isPdf(type,name)){
+        const doc=await openPdf(f);
+        try{ const md=await doc.getMetadata(), k=((md.info&&(md.info.Keywords||md.info.Subject))||""), m=k.match(/disc:(\S+)/); if(m) d=parseReport(m[1]); }catch(e){}
+        for(let i=1; !d && i<=Math.min(doc.numPages,4); i++){ const a=detectRibbon(await renderPage(doc,i,2)); if(a) d={a}; }
+      } else if(isImg(type,name)){ const a=detectRibbon(await imageToCanvas(f)); if(a) d={a}; }
+      if(!d){ notes.push(name+" : je n'y trouve pas les 16 réponses"); continue; }
+      if(!d.p){ let nm=nameFromFile(name);
+        if(!nm){ const ans=prompt("Prénom et NOM du candidat pour le fichier « "+name+" » :",""); nm=splitName(ans); }
+        if(!nm){ notes.push(name+" : nom du candidat manquant"); continue; }
+        d.p=nm.p; d.n=nm.n; }
+      if(!d.t) d.t=new Date(f.lastModified||Date.now()).toISOString();
+      found++;
+      const dup=loadRecords().some(r=>r.m==="reel" && nameKey(r)===nameKey(d) && r.a===d.a);
+      if(dup){ notes.push(d.p+" "+String(d.n).toUpperCase()+" : déjà dans la liste"); continue; }
+      saveRecord({m:"reel",p:d.p,n:d.n,a:d.a,t:d.t}); added++; notes.push(d.p+" "+String(d.n).toUpperCase()+" ajouté(e) ✓");
+    }catch(err){ notes.push(name+" : fichier illisible"); }
+  }
+  return { added, found, msg: notes.join(" · ") || "Aucun résultat trouvé." };
+}
+
 /* ---------- ouverture ---------- */
-window.AdminX = { unlock: async function(pass){
+window.AdminX = { importFiles, unlock: async function(pass){
   PASS = pass; build();
   setStatus("Chargement des données de l'équipe...");
   try{ LOCALCV = await idbAll(); }catch(e){ LOCALCV = {}; }
+  (async()=>{ for(const k of Object.keys(LOCALCV)){ if(!LOCALCV[k].autoTried) await analyzeLocal(k); } })();
   try{
     B = JSON.parse(new TextDecoder().decode(await fetchDec("data/equipe.bin")));
     const seen = new Set(lsGet(LS.seen, [])); let added = 0;
@@ -88,14 +179,17 @@ function model(){
   const expLocal = lsGet(LS.exp, {});
   const team = ((B&&B.team)||[]).map((t,i)=>({ key:t.key, p:t.p, n:t.n, role:t.role, facts:t.facts||[], rec:latest[t.key]||null, col:MEMBER_COL[i]||"#555" }));
   const teamKeys = new Set(team.map(t=>t.key));
-  const expOf = k => (k in expLocal) ? expLocal[k] : (PEOPLE[k] && PEOPLE[k].exp!=null ? PEOPLE[k].exp : null);
+  const autoOf = k => LOCALCV[k] && LOCALCV[k].auto ? LOCALCV[k].auto : null;
+  const expOf = k => (k in expLocal) ? expLocal[k] : autoOf(k) ? autoOf(k).exp : (PEOPLE[k] && PEOPLE[k].exp!=null ? PEOPLE[k].exp : null);
+  const factsOf = k => autoOf(k) ? autoOf(k).facts : ((PEOPLE[k]||{}).facts||[]);
+  const warnOf = k => autoOf(k) ? (autoOf(k).warn||"") : ((PEOPLE[k]||{}).warn||"");
   const cands = Object.keys(latest).filter(k=>!excl.has(k) && !teamKeys.has(k)).map(k=>{
     const r=latest[k], P=PEOPLE[k]||{};
-    return { key:k, p:r.p, n:r.n, rec:r, exp:expOf(k), facts:P.facts||[], warn:P.warn||"", cv:P.cv||null, local:!!LOCALCV[k] };
+    return { key:k, p:r.p, n:r.n, rec:r, exp:expOf(k), facts:factsOf(k), warn:warnOf(k), cv:P.cv||null, local:!!LOCALCV[k] };
   });
   const waiting = [];
-  Object.keys(PEOPLE).forEach(k=>{ if(!latest[k] && !teamKeys.has(k)){ const P=PEOPLE[k]; waiting.push({key:k,p:P.p,n:P.n,exp:expOf(k),facts:P.facts||[],warn:P.warn||"",cv:P.cv||null,local:!!LOCALCV[k]}); } });
-  Object.keys(LOCALCV).forEach(k=>{ if(!latest[k] && !PEOPLE[k] && !teamKeys.has(k)){ const L=LOCALCV[k]; waiting.push({key:k,p:L.p,n:L.n,exp:expOf(k),facts:[],warn:"",cv:null,local:true}); } });
+  Object.keys(PEOPLE).forEach(k=>{ if(!latest[k] && !teamKeys.has(k)){ const P=PEOPLE[k]; waiting.push({key:k,p:P.p,n:P.n,exp:expOf(k),facts:factsOf(k),warn:warnOf(k),cv:P.cv||null,local:!!LOCALCV[k]}); } });
+  Object.keys(LOCALCV).forEach(k=>{ if(!latest[k] && !PEOPLE[k] && !teamKeys.has(k)){ const L=LOCALCV[k]; waiting.push({key:k,p:L.p,n:L.n,exp:expOf(k),facts:factsOf(k),warn:warnOf(k),cv:null,local:true}); } });
   return { team, cands, waiting, latest };
 }
 const scoresOf = r => score(r.a.split(""));
@@ -273,6 +367,12 @@ function cvRows(){
   M.waiting.forEach(w=>rows[w.key]={key:w.key,p:w.p,n:w.n,quiz:false,cv:w.cv,exp:w.exp});
   return Object.values(rows).sort((a,b)=>a.n.localeCompare(b.n,"fr"));
 }
+function srcTag(k, expLocal){
+  if(k in expLocal) return '<span class="cv-src man">ta note</span>';
+  const L=LOCALCV[k]; if(L && L.auto) return '<span class="cv-src auto">auto</span>';
+  if(L && !L.autoTried) return '<span class="cv-src run">lecture...</span>';
+  return '';
+}
 function renderCv(){
   const rows = cvRows(), expLocal = lsGet(LS.exp, {});
   const opts = v => '<option value="">-</option>'+[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5].map(x=>'<option value="'+x+'"'+(v===x?' selected':'')+'>'+String(x).replace(".",",")+'</option>').join("");
@@ -281,7 +381,7 @@ function renderCv(){
     const cvTag = loc ? '<span class="cv-tag dev">CV sur cet appareil</span>' : (shared ? '<span class="cv-tag ok">CV enregistré</span>' : '<span class="cv-tag no">Pas de CV</span>');
     return '<div class="cv-row" style="--d:'+(i*40)+'ms"><div class="cv-main"><div class="tx-cname">'+esc(r.p)+' <b>'+esc(String(r.n).toUpperCase())+'</b></div>'+
       '<div class="cv-tags">'+(r.quiz?'<span class="cv-tag ok">Questionnaire ✓</span>':'<span class="cv-tag wait">Questionnaire attendu</span>')+cvTag+'</div></div>'+
-      '<div class="cv-ctrl"><label class="cv-exp">Expérience <select data-exp="'+esc(r.key)+'">'+opts(r.exp)+'</select>/5</label>'+
+      '<div class="cv-ctrl"><label class="cv-exp">Expérience <select data-exp="'+esc(r.key)+'">'+opts(r.exp)+'</select>/5 '+srcTag(r.key, expLocal)+'</label>'+
       ((loc||shared)?'<button class="btn small" data-cv="'+esc(r.key)+'">Voir</button>':'')+
       '<label class="btn small ghost cv-up">'+(loc||shared?'Remplacer':'Ajouter')+'<input type="file" accept="image/*,application/pdf,.doc,.docx" data-up="'+esc(r.key)+'" data-p="'+esc(r.p)+'" data-n="'+esc(r.n)+'" hidden></label>'+
       (loc?'<button class="btn small ghost" data-delcv="'+esc(r.key)+'" style="color:#d64545">Retirer</button>':'')+'</div></div>';
@@ -294,12 +394,13 @@ async function onCvClick(e){
 }
 async function onCvChange(e){
   const t=e.target;
-  if(t.dataset.exp!==undefined){ const m=lsGet(LS.exp,{}); if(t.value==="") delete m[t.dataset.exp]; else m[t.dataset.exp]=parseFloat(t.value); lsSet(LS.exp,m); }
+  if(t.dataset.exp!==undefined){ const m=lsGet(LS.exp,{}); if(t.value==="") delete m[t.dataset.exp]; else m[t.dataset.exp]=parseFloat(t.value); lsSet(LS.exp,m); renderCv(); }
   if(t.dataset.up!==undefined && t.files && t.files[0]){ await saveLocalCv(t.dataset.up, t.dataset.p, t.dataset.n, t.files[0]); renderCv(); }
 }
 async function saveLocalCv(key, p, n, file){
   await idbPut(key, {p, n, name:file.name, type:file.type||"application/octet-stream", blob:file, added:new Date().toISOString()});
   LOCALCV = await idbAll();
+  analyzeLocal(key).then(()=>{ if(!$("screenCv").classList.contains("hidden")) renderCv(); if(!$("screenTeam").classList.contains("hidden")) renderTeam(); });
 }
 async function addNewCv(){
   const p=$("cvNewP").value.trim(), n=$("cvNewN").value.trim(), f=$("cvNewF").files[0];
@@ -315,9 +416,13 @@ async function openCv(key){
   try{
     const loc = LOCALCV[key];
     if(loc){
-      const url=URL.createObjectURL(loc.blob);
-      body.innerHTML = /^image\//.test(loc.type) ? '<img src="'+url+'" alt="CV">' : '<p class="vw-load">Ce fichier s\'ouvre avec l\'application de votre appareil.</p>';
-      setDl(url, loc.name||"CV"); return;
+      const url=URL.createObjectURL(loc.blob); setDl(url, loc.name||"CV");
+      if(isImg(loc.type, loc.name)){ body.innerHTML='<img src="'+url+'" alt="CV">'; return; }
+      if(isPdf(loc.type, loc.name)){ const doc=await openPdf(loc.blob); const out=[];
+        for(let i=1;i<=Math.min(doc.numPages,6);i++){ out.push('<img src="'+(await renderPage(doc,i,2)).toDataURL("image/jpeg",0.85)+'" alt="CV page '+i+'">'); }
+        body.innerHTML=out.join(""); return; }
+      if(isDocx(loc.type, loc.name)){ const m=await mammothLib(); const r=await m.convertToHtml({arrayBuffer:await loc.blob.arrayBuffer()}); body.innerHTML='<div class="vw-doc">'+r.value+'</div>'; return; }
+      body.innerHTML='<p class="vw-load">Ce type de fichier ne peut pas s\'afficher ici : utilisez « Télécharger ».</p>'; return;
     }
     const P=(B&&B.people&&B.people[key])||{}, F=P.cv&&B.cv[P.cv];
     if(!F){ body.innerHTML='<p class="vw-load">Pas de CV pour cette personne.</p>'; return; }
@@ -467,6 +572,11 @@ const CSS = `
 #vwBody{overflow:auto;padding:10px;background:#eef1f6}
 #vwBody img{display:block;width:100%;height:auto;margin:0 auto 10px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .vw-load{text-align:center;color:var(--muted);padding:30px}
+#axToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#1f2933;color:#fff;padding:11px 16px;border-radius:12px;font-size:.88rem;opacity:0;transition:.3s;z-index:70;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+#axToast.on{opacity:1;transform:translate(-50%,0)}
+.cv-src{font-size:.68rem;border-radius:99px;padding:2px 7px;font-weight:700;margin-left:2px}
+.cv-src.auto{background:#e8f0ff;color:#2f6fd0}.cv-src.man{background:#f3ecff;color:#6d28d9}.cv-src.run{background:#fff1e6;color:#9a3d00}
+.vw-doc{background:#fff;padding:22px;border-radius:6px;font-size:.92rem;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 @keyframes txUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes txPop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:none}}
 @keyframes txGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
