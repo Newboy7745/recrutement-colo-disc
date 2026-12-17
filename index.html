@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="app-version" content="20261217b">
 <title>Séjour Sofia / Istanbul : et vous, comment animez-vous ?</title>
 <link rel="stylesheet" href="shared.css">
 <style>
@@ -509,7 +510,7 @@ $("btnAdmin").addEventListener("click", () => { show("screenAdmin"); loadAdminX(
 /* outils admin (équipe idéale, CV) : chargés seulement en zone admin */
 function loadAdminX(pass){
   if(window.AdminX){ AdminX.unlock(pass); return; }
-  const s=document.createElement("script"); s.src="admin.js?v=2"; s.onload=()=>AdminX.unlock(pass); document.head.appendChild(s);
+  const s=document.createElement("script"); s.src="admin.js?v=3"; s.onload=()=>AdminX.unlock(pass); document.head.appendChild(s);
 }
 $("btnAdminExit").addEventListener("click", () => { $("prenom").value=""; $("nom").value=""; checkIdentity(); show("screenWelcome"); });
 $("btnRunTest").addEventListener("click", () => {

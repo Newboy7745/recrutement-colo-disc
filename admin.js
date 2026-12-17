@@ -126,8 +126,23 @@ async function importFiles(files){
 }
 
 /* ---------- ouverture ---------- */
+async function checkUpdate(){
+  try{
+    const cur=(document.querySelector('meta[name="app-version"]')||{}).content||"";
+    const t=await (await fetch("index.html?nc="+Date.now(),{cache:"no-store"})).text();
+    const m=t.match(/name="app-version" content="([^"]+)"/);
+    if(m && m[1]!==cur && sessionStorage.getItem("disc_upd")!==m[1]){
+      sessionStorage.setItem("disc_upd", m[1]);
+      toast("Nouvelle version de la zone admin : mise à jour en cours. Retapez ensuite vos identifiants.", true);
+      setTimeout(()=>location.replace(location.pathname+"?maj="+Date.now()), 1500);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
 window.AdminX = { importFiles, unlock: async function(pass){
   PASS = pass; build();
+  if(await checkUpdate()) return;
   setStatus("Chargement des données de l'équipe...");
   try{ LOCALCV = await idbAll(); }catch(e){ LOCALCV = {}; }
   (async()=>{ for(const k of Object.keys(LOCALCV)){ if(!LOCALCV[k].autoTried) await analyzeLocal(k); } })();
@@ -370,6 +385,7 @@ function cvRows(){
 function srcTag(k, expLocal){
   if(k in expLocal) return '<span class="cv-src man">ta note</span>';
   const L=LOCALCV[k]; if(L && L.auto) return '<span class="cv-src auto">auto</span>';
+  if(!L && B && B.people && B.people[k] && B.people[k].auto) return '<span class="cv-src auto">auto</span>';
   if(L && !L.autoTried) return '<span class="cv-src run">lecture...</span>';
   return '';
 }
